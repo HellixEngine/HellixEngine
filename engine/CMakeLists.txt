@@ -22,6 +22,7 @@ set(ENGINE_SOURCES
         src/platform/opengl/opengl_vertex_array.cpp
         src/renderer/buffer.cpp
         src/renderer/camera2d.cpp
+        src/renderer/renderer2d.cpp
         src/renderer/texture2d.cpp
 )
 

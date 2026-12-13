@@ -3,6 +3,7 @@
 #include "engine/renderer/buffer.hpp"
 #include "engine/renderer/camera2d.hpp"
 #include "engine/renderer/render_command.hpp"
+#include "engine/renderer/renderer2d.hpp"
 #include "engine/renderer/shader.hpp"
 #include "engine/renderer/texture2d.hpp"
 #include "engine/renderer/vertex_array.hpp"
@@ -15,6 +16,7 @@ namespace hlx {
     using IndexBuffer = hellix::renderer::IndexBuffer;
     using Camera2D = hellix::renderer::Camera2D;
     using RenderCommand = hellix::renderer::RenderCommand;
+    using Renderer2D = hellix::renderer::Renderer2D;
     using Shader = hellix::renderer::Shader;
     using Texture2D = hellix::renderer::Texture2D;
     using VertexArray = hellix::renderer::VertexArray;

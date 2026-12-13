@@ -1,7 +1,6 @@
 #pragma once
 
-#include <iterator>
-#include <utility>
+#include <array>
 
 #include "engine/client/core.hpp"
 #include "engine/client/input.hpp"
@@ -12,61 +11,19 @@ public:
     QuadLayer() : Layer("QuadLayer") {}
 
     void onAttach() override {
-        auto texture = hlx::Texture2D::load("assets://icon/icon.png");
-        constexpr float halfHeight = 0.5f;
-        const float halfWidth = halfHeight * static_cast<float>(texture->getWidth()) / texture->getHeight();
-        const float vertices[] = {
-             halfWidth,  halfHeight, 0.0f, 1.0f, 1.0f,
-             halfWidth, -halfHeight, 0.0f, 1.0f, 0.0f,
-            -halfWidth, -halfHeight, 0.0f, 0.0f, 0.0f,
-            -halfWidth,  halfHeight, 0.0f, 0.0f, 1.0f
+        m_icon = hlx::Texture2D::load("assets://icon/icon.png");
+        constexpr std::array<uint8_t, 16> checker{
+             40, 100, 170, 255,  180, 220, 245, 255,
+            180, 220, 245, 255,   40, 100, 170, 255
         };
-        constexpr uint32_t indices[] = {0, 1, 3, 1, 2, 3};
-        constexpr auto vertexSource = R"(
-            #version 330 core
-            layout(location = 0) in vec3 aPosition;
-            layout(location = 1) in vec2 aTexCoord;
-            uniform mat4 u_ViewProjection;
-            out vec2 v_TexCoord;
-
-            void main() {
-                v_TexCoord = aTexCoord;
-                gl_Position = u_ViewProjection * vec4(aPosition, 1.0);
-            }
-        )";
-        constexpr auto fragmentSource = R"(
-            #version 330 core
-            in vec2 v_TexCoord;
-            uniform sampler2D u_Texture;
-            out vec4 fragColor;
-
-            void main() {
-                fragColor = texture(u_Texture, v_TexCoord);
-            }
-        )";
-
-        auto shader = hlx::Shader::create(vertexSource, fragmentSource);
-        shader->bind();
-        shader->setInt("u_Texture", 0);
-        auto vertexBuffer = hlx::VertexBuffer::create(vertices, sizeof(vertices));
-        vertexBuffer->setLayout({
-            {hlx::ShaderDataType::Float3, "aPosition"},
-            {hlx::ShaderDataType::Float2, "aTexCoord"}
-        });
-
-        auto vertexArray = hlx::VertexArray::create();
-        vertexArray->addVertexBuffer(vertexBuffer);
-        vertexArray->setIndexBuffer(hlx::IndexBuffer::create(indices, std::size(indices)));
-
-        m_shader = std::move(shader);
-        m_texture = std::move(texture);
-        m_vertexArray = std::move(vertexArray);
+        m_checker = hlx::Texture2D::create(2, 2, checker);
+        m_renderer = std::make_unique<hlx::Renderer2D>();
     }
 
     void onDetach() override {
-        m_vertexArray.reset();
-        m_shader.reset();
-        m_texture.reset();
+        m_renderer.reset();
+        m_checker.reset();
+        m_icon.reset();
     }
 
     void onUpdate(hlx::TimeStep timestep) override {
@@ -81,17 +38,21 @@ public:
 
     void onRender() override {
         m_camera.setViewportSize(hlx::Application::get().getWindow().getFramebufferSize());
-        m_shader->bind();
-        m_shader->setMat4("u_ViewProjection", m_camera.getViewProjection());
-        m_texture->bind(0);
-        hlx::RenderCommand::setAlphaBlending(true);
-        hlx::RenderCommand::drawIndexed(*m_vertexArray);
-        hlx::RenderCommand::setAlphaBlending(false);
+        const float iconWidth = static_cast<float>(m_icon->getWidth()) / m_icon->getHeight();
+
+        m_renderer->beginScene(m_camera);
+        m_renderer->drawQuad({0.0f, 0.0f, 0.0f}, {1.64f, 1.12f}, {0.19f, 0.24f, 0.30f, 1.0f});
+        m_renderer->drawQuad({-0.40f, 0.0f, 0.0f}, {0.64f * iconWidth, 0.64f}, m_icon);
+        m_renderer->drawQuad({0.40f, 0.22f, 0.0f}, {0.43f, 0.43f}, m_checker, 3.0f);
+        m_renderer->drawRotatedQuad({0.36f, -0.23f, 0.0f}, {0.36f, 0.23f}, 0.25f,
+                                    {0.89f, 0.47f, 0.24f, 1.0f});
+        m_renderer->drawQuad({0.47f, -0.22f, 0.0f}, {0.36f * iconWidth, 0.36f}, m_icon);
+        m_renderer->endScene();
     }
 
 private:
     hlx::Camera2D m_camera;
-    std::unique_ptr<hlx::Shader> m_shader;
-    std::shared_ptr<hlx::Texture2D> m_texture;
-    std::unique_ptr<hlx::VertexArray> m_vertexArray;
+    std::unique_ptr<hlx::Renderer2D> m_renderer;
+    std::shared_ptr<hlx::Texture2D> m_icon;
+    std::shared_ptr<hlx::Texture2D> m_checker;
 };
