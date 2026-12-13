@@ -55,12 +55,13 @@ public:
 
     void onUpdate(hlx::TimeStep timestep) override {
         using namespace hlx::input;
-        const auto direction = Input::getInstance().getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
+        const auto panDirection = Input::getInstance().getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
         auto& camera = m_scene->getCamera();
-        if (direction.lengthSquared() > 0.0f) {
-            constexpr float speed = -1.0f;
-            //@todo: movement camera it is inverted with speed positive, need to fix it
-            camera.setPosition(camera.getPosition() + direction.normalized() * (speed * timestep.GetSeconds()));
+        if (panDirection.lengthSquared() > 0.0f) {
+            constexpr float panSpeed = 1.0f;
+            const auto panOffset = panDirection.normalized() * (panSpeed * timestep.GetSeconds());
+            // The arrows pan the scene on screen, so the camera moves against the pan offset.
+            camera.setPosition(camera.getPosition() - panOffset);
         }
         m_scene->onUpdate(timestep);
     }
