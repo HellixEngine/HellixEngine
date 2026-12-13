@@ -186,6 +186,14 @@ Diferente de arquiteturas baseadas em dados esparsos como ECS, o modelo da Helli
 
 
 
+### Formato de cena JSON, versão 1
+
+`SceneLoader::load` lê o arquivo pelo VFS. A raiz contém `version: 1`, um array `entities` e uma `camera` opcional com `position` e `verticalSize`. O tamanho do framebuffer vem da janela em tempo de execução.
+
+Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `children`. A ordem dos arrays é a ordem das entidades entre irmãos. `transform` aceita `position`, `rotationRadians` e `scale`. `sprite` aceita `color` (RGBA), `texture` (caminho pelo VFS) e `tiling`.
+
+O arquivo `sandbox/assets/scenes/default_scene.json` contém a cena executada pelo Sandbox. Dentro de um carregamento, sprites com o mesmo caminho compartilham a textura.
+
 ### 3.2 A Entidade (`Entity`)
 
 * **Identidade Imutável:** Cada entidade recebe na construção um identificador universal (`UUID`) persistente e uma string textual descritiva de debug.

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <array>
-
 #include "engine/client/core.hpp"
 #include "engine/client/input.hpp"
 #include "engine/client/renderer.hpp"
@@ -12,40 +10,8 @@ public:
     QuadLayer() : Layer("QuadLayer") {}
 
     void onAttach() override {
-        const auto icon = hlx::Texture2D::load("assets://icon/icon.png");
-        constexpr std::array<uint8_t, 16> checker{
-             40, 100, 170, 255,  180, 220, 245, 255,
-            180, 220, 245, 255,   40, 100, 170, 255
-        };
-        const auto checkerTexture = hlx::Texture2D::create(2, 2, checker);
+        m_scene = hlx::SceneLoader::load("assets://scenes/default_scene.json");
         m_renderer = std::make_unique<hlx::Renderer2D>();
-        m_scene = std::make_unique<hlx::Scene>();
-
-        const auto demo = m_scene->createEntity("Quad demo");
-        const auto panel = m_scene->createEntity("Panel", demo);
-        panel->getTransform().scale = {1.64f, 1.12f};
-        panel->addComponent<hlx::SpriteRendererComponent>().color = {0.19f, 0.24f, 0.30f, 1.0f};
-
-        const float iconWidth = static_cast<float>(icon->getWidth()) / icon->getHeight();
-        const auto largeIcon = m_scene->createEntity("Large icon", demo);
-        largeIcon->getTransform() = {{-0.40f, 0.0f}, 0.0f, {0.64f * iconWidth, 0.64f}};
-        largeIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
-
-        const auto tiles = m_scene->createEntity("Tiles", demo);
-        tiles->getTransform() = {{0.40f, 0.22f}, 0.0f, {0.43f, 0.43f}};
-        auto& tiledSprite = tiles->addComponent<hlx::SpriteRendererComponent>();
-        tiledSprite.texture = checkerTexture;
-        tiledSprite.tiling = 3.0f;
-
-        const auto emblem = m_scene->createEntity("Emblem pivot", demo);
-        emblem->getTransform() = {{0.36f, -0.23f}, 0.25f};
-        const auto badge = m_scene->createEntity("Badge", emblem);
-        badge->getTransform().scale = {0.36f, 0.23f};
-        badge->addComponent<hlx::SpriteRendererComponent>().color = {0.89f, 0.47f, 0.24f, 1.0f};
-
-        const auto smallIcon = m_scene->createEntity("Small icon", emblem);
-        smallIcon->getTransform() = {{0.11f, 0.0f}, 0.0f, {0.36f * iconWidth, 0.36f}};
-        smallIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
     }
 
     void onDetach() override {
