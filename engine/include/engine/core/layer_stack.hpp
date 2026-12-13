@@ -13,6 +13,8 @@ namespace hellix::core {
         /** @brief Cria uma pilha de camadas vazia. */
         LayerStack();
         ~LayerStack();
+        /** @brief Desacopla e destrói todas as camadas restantes. */
+        void clear();
 
         /** @brief Adiciona uma camada antes das sobreposições. */
         void pushLayer(Layer* layer);

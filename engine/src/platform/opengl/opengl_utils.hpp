@@ -2,7 +2,6 @@
 
 #include <glad/glad.h>
 #include "engine/renderer/buffer_layout.hpp"
-#include "engine/core/log.hpp"
 
 namespace hellix::renderer {
 
@@ -21,12 +20,10 @@ namespace hellix::renderer {
             case ShaderDataType::Int4:
                 return GL_INT;
             case ShaderDataType::Bool:
-                return GL_BOOL;
+                return GL_UNSIGNED_BYTE;
             default:
-                break;
+                return 0;
         }
-        HELLIX_CORE_ERROR("Tipo de ShaderDataType desconhecido!");
-        return 0;
     }
 
 }

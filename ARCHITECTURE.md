@@ -401,7 +401,7 @@ O loop principal (`Application::run`) executa um fluxo de 7 passos síncronos e 
  6. Overlay de Depuração e UI (Layer::onImGuiRender())
        │  (Renderização das ferramentas do editor via Dear ImGui)
        ▼
- 7. Apresentação do Quadro (Window::onUpdate() / glfwSwapBuffers)
+ 7. Apresentação do Quadro (Window::swapBuffers() / glfwSwapBuffers)
        │
 [Fim do Frame / Próxima Iteração]
 

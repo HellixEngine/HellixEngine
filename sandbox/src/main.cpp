@@ -1,7 +1,9 @@
 #include <engine/client/core.hpp>
+#include <exception>
 #include <iostream>
 
 #include "./example_layer.hpp"
+#include "quad_layer.hpp"
 
 
 class SandboxApp : public hlx::Application {
@@ -11,6 +13,7 @@ public:
         hlx::FileSystem::mount("engine://", "../engine");
         HLX_INFO("Sandbox iniciado com sucesso!");
         pushLayer(new ExampleLayer());
+        pushLayer(new QuadLayer());
 
 
 
@@ -25,8 +28,6 @@ public:
     }
 
 
-    void onUpdate(hlx::TimeStep ts) override {}
-    void onRender() override {}
 };
 
 
@@ -35,7 +36,12 @@ int main() {
     //hlx::Platform::setLocale(hlx::Locale::PtBR);
 
 
-    auto app = std::make_unique<SandboxApp>();
-    app->run();
-    return 0;
+    try {
+        SandboxApp app;
+        app.run();
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
 }

@@ -1,6 +1,9 @@
 #pragma once
 #include "engine/renderer/buffer_layout.hpp"
 #include "engine/renderer/buffer.hpp"
+#include "engine/renderer/render_command.hpp"
+#include "engine/renderer/shader.hpp"
+#include "engine/renderer/vertex_array.hpp"
 
 namespace hlx {
     using ShaderDataType = hellix::renderer::ShaderDataType;
@@ -8,4 +11,7 @@ namespace hlx {
     using BufferElement = hellix::renderer::BufferElement;
     using VertexBuffer = hellix::renderer::VertexBuffer;
     using IndexBuffer = hellix::renderer::IndexBuffer;
+    using RenderCommand = hellix::renderer::RenderCommand;
+    using Shader = hellix::renderer::Shader;
+    using VertexArray = hellix::renderer::VertexArray;
 }

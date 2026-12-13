@@ -44,8 +44,10 @@ namespace hellix::renderer {
     OpenGLIndexBuffer::OpenGLIndexBuffer(const uint32_t* indices, uint32_t count)
         : m_count(count) {
         glGenBuffers(1, &m_rendererID);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_rendererID);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, count * sizeof(uint32_t), indices, GL_STATIC_DRAW);
+        // Upload without changing the element binding of the currently bound VAO.
+        glBindBuffer(GL_COPY_WRITE_BUFFER, m_rendererID);
+        glBufferData(GL_COPY_WRITE_BUFFER, count * sizeof(uint32_t), indices, GL_STATIC_DRAW);
+        glBindBuffer(GL_COPY_WRITE_BUFFER, 0);
     }
 
     OpenGLIndexBuffer::~OpenGLIndexBuffer() {

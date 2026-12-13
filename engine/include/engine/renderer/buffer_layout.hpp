@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <initializer_list>
 #include <string>
 #include <utility>
 #include <vector>
@@ -43,8 +44,8 @@ namespace hellix::renderer {
      */
     struct BufferElement {
         std::string name;
-        ShaderDataType type;
-        uint32_t size;
+        ShaderDataType type = ShaderDataType::None;
+        uint32_t size = 0;
         size_t offset = 0;
         bool normalized = false;
 

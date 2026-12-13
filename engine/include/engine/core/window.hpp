@@ -57,6 +57,8 @@ namespace hellix::core {
 
         /** @brief Processa eventos do sistema e apresenta o frame atual. */
         void onUpdate();
+        void pollEvents();
+        void swapBuffers();
         /** @brief Informa se a janela recebeu uma solicitação de fechamento. */
         [[nodiscard]] bool shouldClose() const;
         /**
