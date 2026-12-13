@@ -96,6 +96,8 @@ namespace hellix::core {
         int framebufferWidth = 0;
         int framebufferHeight = 0;
         glfwGetFramebufferSize(rawWindow, &framebufferWidth, &framebufferHeight);
+        m_data.framebufferSize = {static_cast<unsigned int>(framebufferWidth),
+                                  static_cast<unsigned int>(framebufferHeight)};
         glViewport(0, 0, framebufferWidth, framebufferHeight);
         glfwSwapInterval(1); // VSync ativo
 
@@ -104,7 +106,9 @@ namespace hellix::core {
 
         // Registro dos callbacks GLFW -> Hellix.
 
-        glfwSetFramebufferSizeCallback(rawWindow, [](GLFWwindow*, int width, int height) {
+        glfwSetFramebufferSizeCallback(rawWindow, [](GLFWwindow* window, int width, int height) {
+            auto* data = static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+            data->framebufferSize = {static_cast<unsigned int>(width), static_cast<unsigned int>(height)};
             glViewport(0, 0, width, height);
         });
 

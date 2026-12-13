@@ -1,8 +1,11 @@
 #include "engine/renderer/shader.hpp"
 
 #include <glad/glad.h>
+#include <map>
 #include <stdexcept>
 #include <string>
+
+#include "engine/math/mat4.hpp"
 
 namespace hellix::renderer {
     namespace {
@@ -68,8 +71,21 @@ namespace hellix::renderer {
 
             void bind() const override { glUseProgram(m_id); }
 
+            void setMat4(std::string_view name, const math::Mat4& value) const override {
+                auto uniform = m_uniformLocations.find(name);
+                if (uniform == m_uniformLocations.end()) {
+                    const std::string uniformName(name);
+                    const GLint location = glGetUniformLocation(m_id, uniformName.c_str());
+                    uniform = m_uniformLocations.emplace(uniformName, location).first;
+                }
+                if (uniform->second != -1) {
+                    glUniformMatrix4fv(uniform->second, 1, GL_FALSE, value.valuePtr());
+                }
+            }
+
         private:
             GLuint m_id = 0;
+            mutable std::map<std::string, GLint, std::less<>> m_uniformLocations;
         };
     }
 
