@@ -1,6 +1,6 @@
 #include "engine/core/window.hpp"
 
-#include <iostream>
+#include <stdexcept>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -12,16 +12,18 @@
 
 namespace hellix::core {
 
-    static bool s_glfwInitialized = false;
+    static unsigned int s_windowCount = 0;
 
     static void glfwErrorCallback(int error, const char* description) {
-        HELLIX_ERROR("GLFW Error ({0}): {1}", error, description);
-
+        if (const auto& logger = Log::getCoreLogger()) {
+            logger->error("GLFW Error ({0}): {1}", error, description);
+        }
     }
 
     void Window::WindowDeleter::operator()(GLFWwindow* window) const {
         if (window) {
             glfwDestroyWindow(window);
+            if (--s_windowCount == 0) glfwTerminate();
         }
     }
 
@@ -56,14 +58,9 @@ namespace hellix::core {
     Window::Window(const WindowProps& props)
         : m_data{props.title, props.width, props.height, props.iconPath} {
         
-        if (!s_glfwInitialized) {
-            int success = glfwInit();
-            if (!success) {
-                glfwSetErrorCallback(glfwErrorCallback);
-                HELLIX_ERROR("Falha ao inicializar GLFW!");
-                return;
-            }
-            s_glfwInitialized = true;
+        if (s_windowCount == 0) {
+            glfwSetErrorCallback(glfwErrorCallback);
+            if (!glfwInit()) throw std::runtime_error("Failed to initialize GLFW");
         }
 
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -79,16 +76,16 @@ namespace hellix::core {
         );
 
         if (!rawWindow) {
-            HELLIX_ERROR("Falha ao criar a janela GLFW!");
-            return;
+            if (s_windowCount == 0) glfwTerminate();
+            throw std::runtime_error("Failed to create GLFW window");
         }
 
+        ++s_windowCount;
         m_window.reset(rawWindow);
         glfwMakeContextCurrent(rawWindow);
 
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-            HELLIX_ERROR("Falha ao inicializar GLAD!");
-            return;
+            throw std::runtime_error("Failed to load OpenGL functions");
         }
 
         // Aplica o ícone se o caminho foi fornecido.
@@ -96,7 +93,12 @@ namespace hellix::core {
             setIcon(m_data.iconPath);
         }
 
-        glViewport(0, 0, static_cast<int>(m_data.width), static_cast<int>(m_data.height));// Define a viewport inicial
+        int framebufferWidth = 0;
+        int framebufferHeight = 0;
+        glfwGetFramebufferSize(rawWindow, &framebufferWidth, &framebufferHeight);
+        m_data.framebufferSize = {static_cast<unsigned int>(framebufferWidth),
+                                  static_cast<unsigned int>(framebufferHeight)};
+        glViewport(0, 0, framebufferWidth, framebufferHeight);
         glfwSwapInterval(1); // VSync ativo
 
         // Associa a estrutura m_data ao ponteiro interno GLFW da janela.
@@ -104,13 +106,17 @@ namespace hellix::core {
 
         // Registro dos callbacks GLFW -> Hellix.
 
+        glfwSetFramebufferSizeCallback(rawWindow, [](GLFWwindow* window, int width, int height) {
+            auto* data = static_cast<WindowData*>(glfwGetWindowUserPointer(window));
+            data->framebufferSize = {static_cast<unsigned int>(width), static_cast<unsigned int>(height)};
+            glViewport(0, 0, width, height);
+        });
+
         // 1. Redimensionamento da janela.
         glfwSetWindowSizeCallback(m_window.get(), [](GLFWwindow* window, int width, int height) {
             auto* data = static_cast<WindowData*>(glfwGetWindowUserPointer(window));
             data->width = width;
             data->height = height;
-
-            glViewport(0, 0, width, height);//redefine a viewport quando a janela for redimensionada
 
             events::WindowResizeEvent event(width, height);
             if (data->eventCallback) data->eventCallback(event);
@@ -183,13 +189,19 @@ namespace hellix::core {
         });
     }
 
-    Window::~Window() {
-        m_window.reset();
+    Window::~Window() = default;
+
+    void Window::pollEvents() {
+        glfwPollEvents();
+    }
+
+    void Window::swapBuffers() {
+        glfwSwapBuffers(m_window.get());
     }
 
     void Window::onUpdate() {
-        glfwPollEvents();
-        glfwSwapBuffers(m_window.get());
+        pollEvents();
+        swapBuffers();
     }
 
     bool Window::shouldClose() const {

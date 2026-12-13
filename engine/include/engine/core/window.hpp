@@ -4,6 +4,8 @@
 #include <memory>
 #include <string>
 
+#include "engine/math/vec2.hpp"
+
 struct GLFWwindow;
 
 namespace hellix::events{
@@ -57,6 +59,8 @@ namespace hellix::core {
 
         /** @brief Processa eventos do sistema e apresenta o frame atual. */
         void onUpdate();
+        void pollEvents();
+        void swapBuffers();
         /** @brief Informa se a janela recebeu uma solicitação de fechamento. */
         [[nodiscard]] bool shouldClose() const;
         /**
@@ -70,6 +74,8 @@ namespace hellix::core {
         [[nodiscard]] uint32_t getWidth() const { return m_data.width; }
         /** @brief Retorna a altura da janela em pixels. */
         [[nodiscard]] uint32_t getHeight() const { return m_data.height; }
+        /** @brief Returns the framebuffer size in physical pixels. */
+        [[nodiscard]] math::Vec2u getFramebufferSize() const noexcept { return m_data.framebufferSize; }
         /** @brief Retorna o título da janela. */
         [[nodiscard]] const std::string& getTitle() const { return m_data.title; }
         /**
@@ -94,6 +100,7 @@ namespace hellix::core {
             std::string iconPath;
             /** @brief Função de callback usada para tratar eventos. */
             EventCallbackFn eventCallback;
+            math::Vec2u framebufferSize{};
 
         };
 

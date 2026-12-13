@@ -26,6 +26,8 @@ namespace hellix::core {
          * @param ts Tempo transcorrido desde o frame anterior.
          */
         virtual void onUpdate(Timestep ts) {}
+        /** @brief Renderiza a camada após a atualização. */
+        virtual void onRender() {}
         /** @brief Encaminha um evento para a camada. */
         virtual void onEvent(events::Event& event) {}
 

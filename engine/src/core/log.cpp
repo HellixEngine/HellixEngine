@@ -9,6 +9,8 @@ namespace hellix::core {
     std::shared_ptr<spdlog::logger> Log::s_clientLogger;
 
     void Log::init() {
+        if (s_coreLogger && s_clientLogger) return;
+
         // Formato: [Horário] [Nome do Logger] Mensagem com cores ANSI
         spdlog::set_pattern("%^[%T] [%n] %v%$");
 

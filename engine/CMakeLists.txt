@@ -3,9 +3,30 @@ file(GLOB_RECURSE ENGINE_HEADERS
         "${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp"
 )
 
-file(GLOB_RECURSE ENGINE_SOURCES
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+set(ENGINE_SOURCES
+        src/core/application.cpp
+        src/core/file_system.cpp
+        src/core/image.cpp
+        src/core/input_manager.cpp
+        src/core/layer.cpp
+        src/core/layer_stack.cpp
+        src/core/log.cpp
+        src/core/miniaudio_IMPLEMENTATION.cpp
+        src/core/platform.cpp
+        src/core/stb_implementation.cpp
+        src/platform/glfw/glfw_window.cpp
+        src/platform/opengl/opengl_buffer.cpp
+        src/platform/opengl/opengl_render_command.cpp
+        src/platform/opengl/opengl_shader.cpp
+        src/platform/opengl/opengl_texture.cpp
+        src/platform/opengl/opengl_vertex_array.cpp
+        src/renderer/buffer.cpp
+        src/renderer/camera2d.cpp
+        src/renderer/renderer2d.cpp
+        src/renderer/texture2d.cpp
+        src/scene/components.cpp
+        src/scene/entity.cpp
+        src/scene/scene.cpp
 )
 
 add_library(HellixCore STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})

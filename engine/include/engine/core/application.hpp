@@ -52,22 +52,9 @@ namespace hellix::core {
 
     private:
         bool onWindowClose(events::WindowCloseEvent& e);
-        bool onWindowResize(events::WindowResizeEvent& e);
         static Application* s_instance;
         bool m_running = true;
         std::unique_ptr<Window> m_window;
-        uint32_t m_vao = 0;
-        uint32_t m_vbo = 0;
-        uint32_t m_ibo = 0;
-        uint32_t m_shaderProgram = 0;
-
-        void initQuadPipeline();
-        void cleanupQuadPipeline();
-
-        float m_lastFrameTime = 0.0f;
-
         LayerStack m_layerStack;
-
     };
-
 }

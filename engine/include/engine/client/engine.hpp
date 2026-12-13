@@ -3,6 +3,8 @@
 #include "engine/client/math.hpp"
 #include "engine/client/input.hpp"
 #include "engine/client/events.hpp"
+#include "engine/client/renderer.hpp"
+#include "engine/client/scene.hpp"
 
 /**
  * @file engine.hpp
