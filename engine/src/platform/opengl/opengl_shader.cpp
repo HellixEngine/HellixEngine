@@ -71,19 +71,27 @@ namespace hellix::renderer {
 
             void bind() const override { glUseProgram(m_id); }
 
+            void setInt(std::string_view name, int value) const override {
+                const GLint location = getUniformLocation(name);
+                if (location != -1) glUniform1i(location, value);
+            }
+
             void setMat4(std::string_view name, const math::Mat4& value) const override {
+                const GLint location = getUniformLocation(name);
+                if (location != -1) glUniformMatrix4fv(location, 1, GL_FALSE, value.valuePtr());
+            }
+
+        private:
+            GLint getUniformLocation(std::string_view name) const {
                 auto uniform = m_uniformLocations.find(name);
                 if (uniform == m_uniformLocations.end()) {
                     const std::string uniformName(name);
                     const GLint location = glGetUniformLocation(m_id, uniformName.c_str());
                     uniform = m_uniformLocations.emplace(uniformName, location).first;
                 }
-                if (uniform->second != -1) {
-                    glUniformMatrix4fv(uniform->second, 1, GL_FALSE, value.valuePtr());
-                }
+                return uniform->second;
             }
 
-        private:
             GLuint m_id = 0;
             mutable std::map<std::string, GLint, std::less<>> m_uniformLocations;
         };

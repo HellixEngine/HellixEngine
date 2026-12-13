@@ -11,6 +11,16 @@ namespace hellix::renderer {
         glClear(GL_COLOR_BUFFER_BIT);
     }
 
+    void RenderCommand::setAlphaBlending(bool enabled) {
+        if (enabled) {
+            glEnable(GL_BLEND);
+            glBlendEquation(GL_FUNC_ADD);
+            glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        } else {
+            glDisable(GL_BLEND);
+        }
+    }
+
     void RenderCommand::drawIndexed(const VertexArray& vertexArray) {
         const auto* indexBuffer = vertexArray.getIndexBuffer();
         if (!indexBuffer || indexBuffer->getCount() == 0) return;
