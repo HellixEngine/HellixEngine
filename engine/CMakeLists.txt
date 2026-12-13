@@ -24,6 +24,9 @@ set(ENGINE_SOURCES
         src/renderer/camera2d.cpp
         src/renderer/renderer2d.cpp
         src/renderer/texture2d.cpp
+        src/scene/components.cpp
+        src/scene/entity.cpp
+        src/scene/scene.cpp
 )
 
 add_library(HellixCore STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})

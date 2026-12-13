@@ -5,54 +5,72 @@
 #include "engine/client/core.hpp"
 #include "engine/client/input.hpp"
 #include "engine/client/renderer.hpp"
+#include "engine/client/scene.hpp"
 
 class QuadLayer final : public hlx::Layer {
 public:
     QuadLayer() : Layer("QuadLayer") {}
 
     void onAttach() override {
-        m_icon = hlx::Texture2D::load("assets://icon/icon.png");
+        const auto icon = hlx::Texture2D::load("assets://icon/icon.png");
         constexpr std::array<uint8_t, 16> checker{
              40, 100, 170, 255,  180, 220, 245, 255,
             180, 220, 245, 255,   40, 100, 170, 255
         };
-        m_checker = hlx::Texture2D::create(2, 2, checker);
+        const auto checkerTexture = hlx::Texture2D::create(2, 2, checker);
         m_renderer = std::make_unique<hlx::Renderer2D>();
+        m_scene = std::make_unique<hlx::Scene>();
+
+        const auto demo = m_scene->createEntity("Quad demo");
+        const auto panel = m_scene->createEntity("Panel", demo);
+        panel->getTransform().scale = {1.64f, 1.12f};
+        panel->addComponent<hlx::SpriteRendererComponent>().color = {0.19f, 0.24f, 0.30f, 1.0f};
+
+        const float iconWidth = static_cast<float>(icon->getWidth()) / icon->getHeight();
+        const auto largeIcon = m_scene->createEntity("Large icon", demo);
+        largeIcon->getTransform() = {{-0.40f, 0.0f}, 0.0f, {0.64f * iconWidth, 0.64f}};
+        largeIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
+
+        const auto tiles = m_scene->createEntity("Tiles", demo);
+        tiles->getTransform() = {{0.40f, 0.22f}, 0.0f, {0.43f, 0.43f}};
+        auto& tiledSprite = tiles->addComponent<hlx::SpriteRendererComponent>();
+        tiledSprite.texture = checkerTexture;
+        tiledSprite.tiling = 3.0f;
+
+        const auto emblem = m_scene->createEntity("Emblem pivot", demo);
+        emblem->getTransform() = {{0.36f, -0.23f}, 0.25f};
+        const auto badge = m_scene->createEntity("Badge", emblem);
+        badge->getTransform().scale = {0.36f, 0.23f};
+        badge->addComponent<hlx::SpriteRendererComponent>().color = {0.89f, 0.47f, 0.24f, 1.0f};
+
+        const auto smallIcon = m_scene->createEntity("Small icon", emblem);
+        smallIcon->getTransform() = {{0.11f, 0.0f}, 0.0f, {0.36f * iconWidth, 0.36f}};
+        smallIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
     }
 
     void onDetach() override {
+        m_scene.reset();
         m_renderer.reset();
-        m_checker.reset();
-        m_icon.reset();
     }
 
     void onUpdate(hlx::TimeStep timestep) override {
         using namespace hlx::input;
         const auto direction = Input::getInstance().getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
+        auto& camera = m_scene->getCamera();
         if (direction.lengthSquared() > 0.0f) {
             constexpr float speed = -1.0f;
             //@todo: movement camera it is inverted with speed positive, need to fix it
-            m_camera.setPosition(m_camera.getPosition() + direction.normalized() * (speed * timestep.GetSeconds()));
+            camera.setPosition(camera.getPosition() + direction.normalized() * (speed * timestep.GetSeconds()));
         }
+        m_scene->onUpdate(timestep);
     }
 
     void onRender() override {
-        m_camera.setViewportSize(hlx::Application::get().getWindow().getFramebufferSize());
-        const float iconWidth = static_cast<float>(m_icon->getWidth()) / m_icon->getHeight();
-
-        m_renderer->beginScene(m_camera);
-        m_renderer->drawQuad({0.0f, 0.0f, 0.0f}, {1.64f, 1.12f}, {0.19f, 0.24f, 0.30f, 1.0f});
-        m_renderer->drawQuad({-0.40f, 0.0f, 0.0f}, {0.64f * iconWidth, 0.64f}, m_icon);
-        m_renderer->drawQuad({0.40f, 0.22f, 0.0f}, {0.43f, 0.43f}, m_checker, 3.0f);
-        m_renderer->drawRotatedQuad({0.36f, -0.23f, 0.0f}, {0.36f, 0.23f}, 0.25f,
-                                    {0.89f, 0.47f, 0.24f, 1.0f});
-        m_renderer->drawQuad({0.47f, -0.22f, 0.0f}, {0.36f * iconWidth, 0.36f}, m_icon);
-        m_renderer->endScene();
+        m_scene->getCamera().setViewportSize(hlx::Application::get().getWindow().getFramebufferSize());
+        m_scene->onRender(*m_renderer);
     }
 
 private:
-    hlx::Camera2D m_camera;
     std::unique_ptr<hlx::Renderer2D> m_renderer;
-    std::shared_ptr<hlx::Texture2D> m_icon;
-    std::shared_ptr<hlx::Texture2D> m_checker;
+    std::unique_ptr<hlx::Scene> m_scene;
 };

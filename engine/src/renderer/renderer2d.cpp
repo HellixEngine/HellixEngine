@@ -23,6 +23,20 @@ namespace hellix::renderer {
             {0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}
         }};
 
+        math::Mat4 quadTransform(math::Vec3 position, math::Vec2 size, float radians) {
+            const float cosine = std::cos(radians);
+            const float sine = std::sin(radians);
+            math::Mat4 transform;
+            transform(0, 0) = size.x * cosine;
+            transform(0, 1) = size.x * sine;
+            transform(1, 0) = -size.y * sine;
+            transform(1, 1) = size.y * cosine;
+            transform(3, 0) = position.x;
+            transform(3, 1) = position.y;
+            transform(3, 2) = position.z;
+            return transform;
+        }
+
         constexpr auto vertexSource = R"(#version 330 core
 layout(location = 0) in vec3 a_Position;
 layout(location = 1) in vec4 a_Color;
@@ -119,22 +133,37 @@ void main() {
         m_sceneActive = false;
     }
 
+    void Renderer2D::cancelScene() noexcept {
+        m_vertices.clear();
+        m_textures.resize(1);
+        m_sceneActive = false;
+    }
+
     void Renderer2D::drawQuad(math::Vec3 position, math::Vec2 size, math::Vec4 color) {
         drawRotatedQuad(position, size, 0.0f, color);
     }
 
     void Renderer2D::drawQuad(math::Vec3 position, math::Vec2 size, const std::shared_ptr<Texture2D>& texture,
                               float tiling, math::Vec4 tint) {
+        drawQuad(quadTransform(position, size, 0.0f), texture, tiling, tint);
+    }
+
+    void Renderer2D::drawQuad(const math::Mat4& transform, const std::shared_ptr<Texture2D>& texture,
+                              float tiling, math::Vec4 tint) {
         if (!texture) throw std::invalid_argument("A textured quad requires a texture");
         if (!std::isfinite(tiling) || tiling <= 0.0f) throw std::invalid_argument("Quad tiling must be positive and finite");
-        submitQuad(position, size, 0.0f, tint, texture, tiling);
+        submitQuad(transform, tint, texture, tiling);
     }
 
     void Renderer2D::drawRotatedQuad(math::Vec3 position, math::Vec2 size, float radians, math::Vec4 color) {
-        submitQuad(position, size, radians, color, m_textures.front(), 1.0f);
+        drawQuad(quadTransform(position, size, radians), color);
     }
 
-    void Renderer2D::submitQuad(math::Vec3 position, math::Vec2 size, float radians, math::Vec4 color,
+    void Renderer2D::drawQuad(const math::Mat4& transform, math::Vec4 color) {
+        submitQuad(transform, color, m_textures.front(), 1.0f);
+    }
+
+    void Renderer2D::submitQuad(const math::Mat4& transform, math::Vec4 color,
                                 const std::shared_ptr<Texture2D>& texture, float tiling) {
         if (!m_sceneActive) throw std::logic_error("Begin a Renderer2D scene before drawing");
         if (m_vertices.size() == maxVertices) flush();
@@ -147,13 +176,9 @@ void main() {
         }
         const auto slot = static_cast<float>(textureSlot - m_textures.begin());
 
-        const float cosine = std::cos(radians);
-        const float sine = std::sin(radians);
         for (const auto uv : quadUVs) {
-            const auto local = (uv - 0.5f) * size;
-            const math::Vec3 world{position.x + local.x * cosine - local.y * sine,
-                                   position.y + local.x * sine + local.y * cosine, position.z};
-            m_vertices.push_back({world, color, uv, slot, tiling});
+            const auto world = transform * math::Vec4{uv.x - 0.5f, uv.y - 0.5f, 0.0f, 1.0f};
+            m_vertices.push_back({{world.x, world.y, world.z}, color, uv, slot, tiling});
         }
     }
 

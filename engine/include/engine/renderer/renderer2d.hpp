@@ -25,12 +25,18 @@ namespace hellix::renderer {
 
         void beginScene(const Camera2D& camera);
         void endScene();
+        // Discards pending vertices after a failed submission. Already flushed draws are unaffected.
+        void cancelScene() noexcept;
 
         // Position is the center of the quad. Submissions are drawn in order.
         void drawQuad(math::Vec3 position, math::Vec2 size, math::Vec4 color);
         void drawQuad(math::Vec3 position, math::Vec2 size, const std::shared_ptr<Texture2D>& texture,
                       float tiling = 1.0f, math::Vec4 tint = {1.0f, 1.0f, 1.0f, 1.0f});
         void drawRotatedQuad(math::Vec3 position, math::Vec2 size, float radians, math::Vec4 color);
+        // Transforms a centered unit quad by an affine world matrix.
+        void drawQuad(const math::Mat4& transform, math::Vec4 color);
+        void drawQuad(const math::Mat4& transform, const std::shared_ptr<Texture2D>& texture,
+                      float tiling = 1.0f, math::Vec4 tint = {1.0f, 1.0f, 1.0f, 1.0f});
 
     private:
         struct QuadVertex {
@@ -41,7 +47,7 @@ namespace hellix::renderer {
             float tiling;
         };
 
-        void submitQuad(math::Vec3 position, math::Vec2 size, float radians, math::Vec4 color,
+        void submitQuad(const math::Mat4& transform, math::Vec4 color,
                         const std::shared_ptr<Texture2D>& texture, float tiling);
         void flush();
 
