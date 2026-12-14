@@ -176,6 +176,7 @@ namespace hellix::core {
             if (!staged.ownsDirectory) continue;
 
             if (!writeTextFile(staged.file, content)) return false;
+            // O temporário fica no destino para que rename opere no mesmo sistema de arquivos.
             std::filesystem::rename(staged.file, destination, error);
             return !error;
         }

@@ -7,10 +7,16 @@
 
 namespace hellix::scene {
 
+    /** @brief Carrega cenas JSON pelo VFS. */
     class SceneLoader {
     public:
-        // Reads a versioned JSON scene through the VFS. Textured scenes require an active graphics context.
-        // Throws with the file path and the invalid field when loading fails.
+        /**
+         * @brief Lê uma cena e monta sua hierarquia, câmera e sprites.
+         * @param virtualPath Caminho da cena resolvido pelo VFS.
+         * @return Cena pronta para uso e edição pela API C++.
+         * @pre Cenas com texturas exigem um contexto gráfico ativo.
+         * @throws std::runtime_error Se a leitura, a validação ou o carregamento de um asset falhar.
+         */
         [[nodiscard]] static std::unique_ptr<Scene> load(std::string_view virtualPath);
     };
 

@@ -90,6 +90,7 @@ namespace hellix::renderer {
                     glClearBufferfv(GL_COLOR, 0, black);
                 }
 
+                // O retângulo é medido a partir do topo, enquanto o OpenGL usa a borda inferior.
                 const auto bottom = framebufferSize.y - (origin.y + size.y);
                 glBlitFramebuffer(0, 0, m_resolution.x, m_resolution.y,
                                   origin.x, bottom, origin.x + size.x, bottom + size.y,

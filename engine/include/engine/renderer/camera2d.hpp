@@ -7,23 +7,47 @@
 
 namespace hellix::renderer {
 
+    /** @brief Câmera ortográfica cujo centro e altura são definidos em pixels lógicos. */
     class Camera2D {
     public:
+        /** @brief Cria uma câmera ortográfica.
+         * @param verticalSize Altura visível em pixels lógicos.
+         */
         explicit Camera2D(float verticalSize = 2.0f);
 
-        // Viewport dimensions are framebuffer pixels. A zero dimension keeps the last projection.
+        /** @brief Atualiza a proporção da projeção.
+         * @param size Dimensões físicas da superfície. Zero preserva a projeção anterior.
+         */
         void setViewportSize(math::Vec2u size);
-        // Height of the visible area in logical pixels. The width follows the framebuffer aspect ratio.
+        /** @brief Define a altura visível. A largura acompanha a proporção da superfície.
+         * @param verticalSize Altura positiva em pixels lógicos.
+         */
         void setVerticalSize(float verticalSize);
+        /** @brief Move o centro da visão.
+         * @param position Posição no mundo em pixels lógicos.
+         */
         void setPosition(math::Vec2 position);
 
+        /** @return Centro visível em coordenadas de mundo. */
         [[nodiscard]] math::Vec2 getPosition() const noexcept { return m_position; }
+        /** @return Altura visível em pixels lógicos. */
         [[nodiscard]] float getVerticalSize() const noexcept { return m_verticalSize; }
+        /** @return Matriz que converte do mundo ao espaço de recorte. */
         [[nodiscard]] const math::Mat4& getViewProjection() const noexcept { return m_viewProjection; }
 
-        // Window coordinates are relative to the top-left of the client area, with Y down.
-        // Use the window's client dimensions here and its framebuffer dimensions in setViewportSize().
+        /**
+         * @brief Converte da área cliente para o mundo usando a projeção atual.
+         * @param position Coordenadas com origem no canto superior esquerdo e Y para baixo.
+         * @param windowSize Dimensões da área cliente no mesmo espaço de position.
+         * @return Posição no mundo, ou valor vazio se uma dimensão for zero.
+         */
         [[nodiscard]] std::optional<math::Vec2> windowToWorld(math::Vec2 position, math::Vec2u windowSize) const noexcept;
+        /**
+         * @brief Converte do mundo para a área cliente usando a projeção atual.
+         * @param position Posição no mundo em pixels lógicos.
+         * @param windowSize Dimensões da área cliente.
+         * @return Posição relativa ao canto superior esquerdo, ou valor vazio se uma dimensão for zero.
+         */
         [[nodiscard]] std::optional<math::Vec2> worldToWindow(math::Vec2 position, math::Vec2u windowSize) const noexcept;
 
     private:

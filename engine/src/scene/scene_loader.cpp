@@ -206,6 +206,7 @@ namespace hellix::scene {
             }
             std::vector<TextureRequest> textures;
             readEntities(*entities, *scene, {}, "$.entities", textures);
+            // A hierarquia precisa passar pela validação antes de alocar texturas na GPU.
             loadTextures(textures);
             return scene;
         } catch (const std::runtime_error& error) {
