@@ -80,6 +80,22 @@ namespace hellix::scene {
             }
         }
 
+        math::Vec2u readInternalResolution(const Json& value) {
+            const std::string path = "$.internalResolution";
+            if (!value.is_array() || value.size() != 2) invalid(path, "expected [width, height]");
+
+            const auto readDimension = [&](std::size_t index) {
+                const auto fieldPath = path + "[" + std::to_string(index) + "]";
+                if (!value[index].is_number_integer()) invalid(fieldPath, "expected a positive integer");
+                const auto number = value[index].get<double>();
+                if (number < 1 || number > std::numeric_limits<unsigned>::max()) {
+                    invalid(fieldPath, "resolution dimension is outside the supported range");
+                }
+                return static_cast<unsigned>(number);
+            };
+            return {readDimension(0), readDimension(1)};
+        }
+
         void readTransform(const Json& value, Transform& transform, const std::string& path) {
             checkObject(value, path, {"position", "rotationRadians", "scale"});
             if (const auto position = value.find("position"); position != value.end()) {
@@ -172,7 +188,7 @@ namespace hellix::scene {
             const auto text = core::FileSystem::readText(virtualPath);
             if (text.empty()) invalid("$", "scene file is empty or unreadable");
             const auto document = Json::parse(text);
-            checkObject(document, "$", {"version", "camera", "entities"});
+            checkObject(document, "$", {"version", "camera", "entities", "internalResolution"});
 
             const auto version = document.find("version");
             if (version == document.end() || !version->is_number_integer() || *version != 1) {
@@ -182,6 +198,9 @@ namespace hellix::scene {
             if (entities == document.end()) invalid("$.entities", "missing entity array");
 
             auto scene = std::make_unique<Scene>();
+            if (const auto resolution = document.find("internalResolution"); resolution != document.end()) {
+                scene->setInternalResolution(readInternalResolution(*resolution));
+            }
             if (const auto camera = document.find("camera"); camera != document.end()) {
                 readCamera(*camera, scene->getCamera());
             }

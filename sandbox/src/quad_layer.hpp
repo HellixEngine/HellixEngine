@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "engine/client/core.hpp"
 #include "engine/client/input.hpp"
 #include "engine/client/renderer.hpp"
@@ -12,9 +14,13 @@ public:
     void onAttach() override {
         m_scene = hlx::SceneLoader::load("assets://scenes/default_scene.json");
         m_renderer = std::make_unique<hlx::Renderer2D>();
+        if (const auto resolution = m_scene->getInternalResolution()) {
+            m_pixelSurface = hlx::PixelSurface::create(*resolution);
+        }
     }
 
     void onDetach() override {
+        m_pixelSurface.reset();
         m_scene.reset();
         m_renderer.reset();
     }
@@ -28,12 +34,20 @@ public:
             constexpr float panSpeed = 200.0f; // Logical pixels per second.
             const auto panOffset = panDirection.normalized() * (panSpeed * timestep.GetSeconds());
             // The arrows pan the scene on screen, so the camera moves against the pan offset.
-            camera.setPosition(camera.getPosition() - panOffset);
+            camera.setPosition(camera.getPosition() + panOffset);
         }
         if (input.isMouseLeftPressed()) {
             const auto& window = hlx::Application::get().getWindow();
-            camera.setViewportSize(window.getFramebufferSize());
-            if (const auto world = camera.windowToWorld(input.getMousePositionF(), {window.getWidth(), window.getHeight()})) {
+            const auto framebufferSize = window.getFramebufferSize();
+            const hellix::math::Vec2u windowSize{window.getWidth(), window.getHeight()};
+            const auto surfaceSize = m_pixelSurface ? m_pixelSurface->getResolution() : framebufferSize;
+            const auto cursor = input.getMousePositionF();
+            camera.setViewportSize(surfaceSize);
+            const auto mouse = m_pixelSurface
+                ? hlx::PixelViewport(surfaceSize, framebufferSize).windowToInternal(cursor, windowSize)
+                : std::optional{cursor};
+            const auto cameraInputSize = m_pixelSurface ? surfaceSize : windowSize;
+            if (const auto world = mouse ? camera.windowToWorld(*mouse, cameraInputSize) : std::nullopt) {
                 HLX_INFO("Mouse world position: ({:.2f}, {:.2f}) logical px", world->x, world->y);
             }
         }
@@ -41,11 +55,22 @@ public:
     }
 
     void onRender() override {
-        m_scene->getCamera().setViewportSize(hlx::Application::get().getWindow().getFramebufferSize());
-        m_scene->onRender(*m_renderer);
+        const auto framebufferSize = hlx::Application::get().getWindow().getFramebufferSize();
+        auto& camera = m_scene->getCamera();
+        if (m_pixelSurface) {
+            camera.setViewportSize(m_pixelSurface->getResolution());
+            m_pixelSurface->renderAndPresent(framebufferSize, [this] {
+                hlx::RenderCommand::clear(0.12f, 0.12f, 0.14f);
+                m_scene->onRender(*m_renderer);
+            });
+        } else {
+            camera.setViewportSize(framebufferSize);
+            m_scene->onRender(*m_renderer);
+        }
     }
 
 private:
     std::unique_ptr<hlx::Renderer2D> m_renderer;
     std::unique_ptr<hlx::Scene> m_scene;
+    std::unique_ptr<hlx::PixelSurface> m_pixelSurface;
 };

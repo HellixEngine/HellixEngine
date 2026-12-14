@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "engine/renderer/camera2d.hpp"
 #include "engine/scene/entity.hpp"
 
@@ -22,6 +24,8 @@ namespace hellix::scene {
         [[nodiscard]] const std::vector<std::shared_ptr<Entity>>& getRoots() const noexcept { return m_roots; }
         [[nodiscard]] renderer::Camera2D& getCamera() noexcept { return m_camera; }
         [[nodiscard]] const renderer::Camera2D& getCamera() const noexcept { return m_camera; }
+        [[nodiscard]] std::optional<math::Vec2u> getInternalResolution() const noexcept { return m_internalResolution; }
+        void setInternalResolution(std::optional<math::Vec2u> resolution);
 
         // Each phase uses the active hierarchy as it was at the start of that phase.
         void onUpdate(core::Timestep timestep);
@@ -33,6 +37,7 @@ namespace hellix::scene {
 
         std::vector<std::shared_ptr<Entity>> m_roots;
         renderer::Camera2D m_camera;
+        std::optional<math::Vec2u> m_internalResolution;
     };
 
 }

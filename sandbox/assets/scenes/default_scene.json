@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "internalResolution": [640, 360],
   "camera": {
     "position": [0, 0],
     "verticalSize": 400
