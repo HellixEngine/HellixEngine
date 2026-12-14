@@ -5,10 +5,11 @@
 namespace hellix::scene {
 
     void SpriteRendererComponent::onRender(renderer::Renderer2D& renderer, const math::Mat4& worldTransform) {
+        const auto spriteTransform = math::Mat4::scale(worldTransform, {size.x, size.y, 1.0f});
         if (texture) {
-            renderer.drawQuad(worldTransform, texture, tiling, color);
+            renderer.drawQuad(spriteTransform, texture, tiling, color);
         } else {
-            renderer.drawQuad(worldTransform, color);
+            renderer.drawQuad(spriteTransform, color);
         }
     }
 

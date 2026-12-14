@@ -29,6 +29,23 @@ namespace hellix::renderer {
         updateViewProjection();
     }
 
+    std::optional<math::Vec2> Camera2D::windowToWorld(math::Vec2 position, math::Vec2u windowSize) const noexcept {
+        if (windowSize.x == 0 || windowSize.y == 0) return std::nullopt;
+
+        const float clipX = 2.0f * (position.x / static_cast<float>(windowSize.x)) - 1.0f;
+        const float clipY = 1.0f - 2.0f * (position.y / static_cast<float>(windowSize.y));
+        return math::Vec2{m_position.x + clipX / m_projection(0, 0),
+                          m_position.y + clipY / m_projection(1, 1)};
+    }
+
+    std::optional<math::Vec2> Camera2D::worldToWindow(math::Vec2 position, math::Vec2u windowSize) const noexcept {
+        if (windowSize.x == 0 || windowSize.y == 0) return std::nullopt;
+
+        const auto offset = position - m_position;
+        return math::Vec2{(1.0f + offset.x * m_projection(0, 0)) * (0.5f * windowSize.x),
+                          (1.0f - offset.y * m_projection(1, 1)) * (0.5f * windowSize.y)};
+    }
+
     void Camera2D::updateProjection(float aspectRatio, float verticalSize) {
         const float halfHeight = verticalSize * 0.5f;
         const float halfWidth = halfHeight * aspectRatio;

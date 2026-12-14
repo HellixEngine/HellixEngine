@@ -97,8 +97,13 @@ namespace hellix::scene {
 
         void readSprite(const Json& value, Entity& entity, const std::string& path,
                         std::vector<TextureRequest>& textures) {
-            checkObject(value, path, {"color", "texture", "tiling"});
+            checkObject(value, path, {"color", "texture", "tiling", "size"});
             auto& sprite = entity.addComponent<SpriteRendererComponent>();
+            if (const auto size = value.find("size"); size != value.end()) {
+                const auto [width, height] = readVector<2>(*size, path + ".size");
+                if (width <= 0.0f || height <= 0.0f) invalid(path + ".size", "expected positive dimensions");
+                sprite.size = {width, height};
+            }
             if (const auto color = value.find("color"); color != value.end()) {
                 const auto [r, g, b, a] = readVector<4>(*color, path + ".color");
                 sprite.color = {r, g, b, a};

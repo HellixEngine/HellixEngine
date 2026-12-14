@@ -190,9 +190,15 @@ Diferente de arquiteturas baseadas em dados esparsos como ECS, o modelo da Helli
 
 `SceneLoader::load` lê o arquivo pelo VFS. A raiz contém `version: 1`, um array `entities` e uma `camera` opcional com `position` e `verticalSize`. O tamanho do framebuffer vem da janela em tempo de execução.
 
-Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `children`. A ordem dos arrays é a ordem das entidades entre irmãos. `transform` aceita `position`, `rotationRadians` e `scale`. `sprite` aceita `color` (RGBA), `texture` (caminho pelo VFS) e `tiling`.
+Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `children`. A ordem dos arrays é a ordem das entidades entre irmãos. `transform` aceita `position`, `rotationRadians` e `scale`. `sprite` aceita `size`, `color` (RGBA), `texture` (caminho pelo VFS) e `tiling`. Quando omitido, `size` vale `[1, 1]`, preservando a aparência de cenas v1 que definem dimensões em `transform.scale`.
 
 O arquivo `sandbox/assets/scenes/default_scene.json` contém a cena executada pelo Sandbox. Dentro de um carregamento, sprites com o mesmo caminho compartilham a textura.
+
+### Coordenadas em pixels lógicos
+
+Uma unidade de mundo equivale a um pixel lógico. A origem `(0, 0)` é o ponto de referência da cena. X cresce para a direita e Y para cima. `transform.position` e `sprite.size` usam pixels lógicos e aceitam frações. `transform.scale` é um multiplicador adimensional herdado pelos filhos. O sprite é centralizado na origem local da entidade e seu `size` dimensiona apenas o desenho. Uma textura de `131 × 138` fica no tamanho nativo do mundo quando o sprite usa `size: [131, 138]` com escala unitária. Um tile de 32 pixels ocupa 32 unidades por eixo.
+
+A posição da `Camera2D` indica o centro visível no mundo. `verticalSize` é a altura visível em pixels lógicos, e a largura segue a proporção do framebuffer. Para converter o mouse, configure `setViewportSize` com as dimensões físicas do framebuffer e passe `getMousePositionF()` e as dimensões da área cliente para `windowToWorld`. A janela tem origem no canto superior esquerdo e Y para baixo. `worldToWindow` faz a conversão inversa. Ambas retornam um resultado vazio quando uma dimensão da janela é zero.
 
 ### 3.2 A Entidade (`Entity`)
 

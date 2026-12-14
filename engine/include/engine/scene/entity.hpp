@@ -18,9 +18,9 @@ namespace hellix::scene {
     class Scene;
 
     struct Transform {
-        math::Vec2 position{};
+        math::Vec2 position{}; // Local logical pixels, with X right and Y up.
         float rotation = 0.0f; // Radians around Z.
-        math::Vec2 scale{1.0f, 1.0f};
+        math::Vec2 scale{1.0f, 1.0f}; // Dimensionless scale inherited by children.
 
         [[nodiscard]] math::Mat4 getMatrix() const noexcept;
     };

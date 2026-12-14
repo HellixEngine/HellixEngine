@@ -296,6 +296,7 @@ namespace hellix::core::input {
         double cursorY = 0.0;
         // 4. Consulta de posição do cursor via GLFW (substituindo SDL_GetMouseState)
         glfwGetCursorPos(windowHandle, &cursorX, &cursorY);
+        m_mousePositionF = {static_cast<float>(cursorX), static_cast<float>(cursorY)};
 
         m_mousePosition = { static_cast<int>(cursorX), static_cast<int>(cursorY) };
 

@@ -21,13 +21,21 @@ public:
 
     void onUpdate(hlx::TimeStep timestep) override {
         using namespace hlx::input;
-        const auto panDirection = Input::getInstance().getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
+        auto& input = Input::getInstance();
+        const auto panDirection = input.getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
         auto& camera = m_scene->getCamera();
         if (panDirection.lengthSquared() > 0.0f) {
-            constexpr float panSpeed = 1.0f;
+            constexpr float panSpeed = 200.0f; // Logical pixels per second.
             const auto panOffset = panDirection.normalized() * (panSpeed * timestep.GetSeconds());
             // The arrows pan the scene on screen, so the camera moves against the pan offset.
             camera.setPosition(camera.getPosition() - panOffset);
+        }
+        if (input.isMouseLeftPressed()) {
+            const auto& window = hlx::Application::get().getWindow();
+            camera.setViewportSize(window.getFramebufferSize());
+            if (const auto world = camera.windowToWorld(input.getMousePositionF(), {window.getWidth(), window.getHeight()})) {
+                HLX_INFO("Mouse world position: ({:.2f}, {:.2f}) logical px", world->x, world->y);
+            }
         }
         m_scene->onUpdate(timestep);
     }

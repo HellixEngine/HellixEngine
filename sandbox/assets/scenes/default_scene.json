@@ -2,7 +2,7 @@
   "version": 1,
   "camera": {
     "position": [0, 0],
-    "verticalSize": 2
+    "verticalSize": 400
   },
   "entities": [
     {
@@ -10,32 +10,25 @@
       "children": [
         {
           "name": "Panel",
-          "transform": { "scale": [1.64, 1.12] },
-          "sprite": { "color": [0.19, 0.24, 0.30, 1] }
+          "sprite": { "size": [1290, 1290], "texture": "assets://textures/checker.png", "tiling": 16 }
         },
         {
           "name": "Large icon",
-          "transform": { "position": [-0.40, 0], "scale": [0.6075362, 0.64] },
-          "sprite": { "texture": "assets://icon/icon.png" }
-        },
-        {
-          "name": "Tiles",
-          "transform": { "position": [0.40, 0.22], "scale": [0.43, 0.43] },
-          "sprite": { "texture": "assets://textures/checker.png", "tiling": 3 }
+          "transform": { "position": [-80, 0] },
+          "sprite": { "size": [131, 138], "texture": "assets://icon/icon.png" }
         },
         {
           "name": "Emblem pivot",
-          "transform": { "position": [0.36, -0.23], "rotationRadians": 0.25 },
+          "transform": { "position": [72, -46], "rotationRadians": 0.25 },
           "children": [
             {
               "name": "Badge",
-              "transform": { "scale": [0.36, 0.23] },
-              "sprite": { "color": [0.89, 0.47, 0.24, 1] }
+              "sprite": { "size": [72, 46], "color": [0.89, 0.47, 0.24, 1] }
             },
             {
               "name": "Small icon",
-              "transform": { "position": [0.11, 0], "scale": [0.3417391, 0.36] },
-              "sprite": { "texture": "assets://icon/icon.png" }
+              "transform": { "position": [22, 0], "scale": [0.5, 0.5] },
+              "sprite": { "size": [131, 138], "texture": "assets://icon/icon.png" }
             }
           ]
         }
