@@ -18,6 +18,7 @@ namespace hellix::renderer {
         void setPosition(math::Vec2 position);
 
         [[nodiscard]] math::Vec2 getPosition() const noexcept { return m_position; }
+        [[nodiscard]] float getVerticalSize() const noexcept { return m_verticalSize; }
         [[nodiscard]] const math::Mat4& getViewProjection() const noexcept { return m_viewProjection; }
 
         // Window coordinates are relative to the top-left of the client area, with Y down.

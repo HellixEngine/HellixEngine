@@ -30,6 +30,7 @@ set(ENGINE_SOURCES
         src/scene/entity.cpp
         src/scene/scene.cpp
         src/scene/scene_loader.cpp
+        src/scene/scene_saver.cpp
 )
 
 add_library(HellixCore STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})

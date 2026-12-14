@@ -41,6 +41,7 @@ namespace hellix::scene {
         [[nodiscard]] math::Mat4 getWorldTransform() const noexcept;
 
         [[nodiscard]] bool isActive() const noexcept { return m_active; }
+        [[nodiscard]] std::size_t getComponentCount() const noexcept { return m_components.size(); }
         void setActive(bool active) noexcept { m_active = active; }
 
         template<std::derived_from<Component> T, typename... Args>

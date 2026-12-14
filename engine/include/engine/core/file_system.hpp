@@ -64,6 +64,9 @@ namespace hellix::core {
          */
         static bool writeText(std::string_view virtualPath, std::string_view content);
 
+        /** @brief Replaces a text file after completing the write in its destination directory. */
+        static bool writeTextAtomic(std::string_view virtualPath, std::string_view content);
+
         /**
          * @brief Escreve um buffer de bytes brutos em um arquivo no disco.
          */

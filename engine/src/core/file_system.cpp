@@ -1,9 +1,33 @@
 #include "engine/core/file_system.hpp"
 #include "engine/core/log.hpp"
 
+#include <atomic>
+#include <chrono>
 #include <fstream>
 
 namespace hellix::core {
+    namespace {
+        bool writeTextFile(const std::filesystem::path& path, std::string_view content) {
+            std::ofstream file(path, std::ios::out | std::ios::trunc);
+            if (!file.is_open()) return false;
+            file.write(content.data(), static_cast<std::streamsize>(content.size()));
+            file.close();
+            return static_cast<bool>(file);
+        }
+
+        struct StagedTextFile {
+            std::filesystem::path directory;
+            std::filesystem::path file;
+            bool ownsDirectory = false;
+
+            ~StagedTextFile() {
+                if (!ownsDirectory) return;
+                std::error_code ignored;
+                std::filesystem::remove(file, ignored);
+                std::filesystem::remove(directory, ignored);
+            }
+        };
+    }
 
     void FileSystem::init() {
         if (s_initialized) return;
@@ -124,14 +148,39 @@ namespace hellix::core {
             }
         }
 
-        std::ofstream file(physicalPath, std::ios::out | std::ios::trunc);
-        if (!file.is_open()) {
-            HELLIX_ERROR("FileSystem::writeText: Falha ao abrir ficheiro '{0}' para gravacao.", physicalPath.string());
+        if (!writeTextFile(physicalPath, content)) {
+            HELLIX_ERROR("FileSystem::writeText: Falha ao gravar ficheiro '{0}'.", physicalPath.string());
             return false;
         }
 
-        file.write(content.data(), static_cast<std::streamsize>(content.size()));
         return true;
+    }
+
+    bool FileSystem::writeTextAtomic(std::string_view virtualPath, std::string_view content) {
+        const auto destination = resolve(virtualPath);
+        if (destination.filename().empty()) return false;
+        const auto parent = destination.parent_path();
+        std::error_code error;
+        if (!parent.empty()) std::filesystem::create_directories(parent, error);
+        if (error) return false;
+
+        static std::atomic<uint64_t> nextTemporaryId{0};
+        const auto timestamp = std::chrono::steady_clock::now().time_since_epoch().count();
+        const auto prefix = ".hellix-write-" + std::to_string(timestamp) + "-";
+        for (int attempt = 0; attempt < 32; ++attempt) {
+            const auto id = nextTemporaryId.fetch_add(1, std::memory_order_relaxed);
+            const auto directory = parent / (prefix + std::to_string(id));
+            StagedTextFile staged{directory, directory / "content.tmp"};
+            staged.ownsDirectory = std::filesystem::create_directory(staged.directory, error);
+            if (error) return false;
+            if (!staged.ownsDirectory) continue;
+
+            if (!writeTextFile(staged.file, content)) return false;
+            std::filesystem::rename(staged.file, destination, error);
+            return !error;
+        }
+
+        return false;
     }
 
     bool FileSystem::writeBytes(std::string_view virtualPath, const Buffer& buffer) {

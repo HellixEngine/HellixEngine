@@ -194,6 +194,8 @@ Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `ch
 
 O arquivo `sandbox/assets/scenes/default_scene.json` contém a cena executada pelo Sandbox. Dentro de um carregamento, sprites com o mesmo caminho compartilham a textura.
 
+Use `SceneSaver::save(scene, virtualPath)` para gravar uma cena nesse mesmo formato. O salvamento preserva a ordem de raízes e filhos, as transformações locais, os parâmetros da câmera e o caminho original de cada textura. Os IDs continuam sendo atribuídos em tempo de execução. Texturas geradas em memória e componentes sem representação no formato v1 produzem erro, com a entidade indicada na mensagem. O VFS substitui o destino depois que a gravação temporária termina.
+
 ### Coordenadas em pixels lógicos
 
 Uma unidade de mundo equivale a um pixel lógico. A origem `(0, 0)` é o ponto de referência da cena. X cresce para a direita e Y para cima. `transform.position` e `sprite.size` usam pixels lógicos e aceitam frações. `transform.scale` é um multiplicador adimensional herdado pelos filhos. O sprite é centralizado na origem local da entidade e seu `size` dimensiona apenas o desenho. Uma textura de `131 × 138` fica no tamanho nativo do mundo quando o sprite usa `size: [131, 138]` com escala unitária. Um tile de 32 pixels ocupa 32 unidades por eixo.
