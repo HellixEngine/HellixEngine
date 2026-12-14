@@ -391,6 +391,8 @@ namespace hellix::core::input {
          * @return Coordenadas X e Y atuais do mouse.
          */
         [[nodiscard]] math::Vec2i getMousePosition() const { return m_mousePosition; }
+        /** @brief Cursor position in window coordinates, including the fractional part. */
+        [[nodiscard]] math::Vec2 getMousePositionF() const noexcept { return m_mousePositionF; }
 
         /**
          * @brief Retorna a variação (deslocamento) do mouse ocorrida neste frame.
@@ -510,6 +512,7 @@ namespace hellix::core::input {
         std::unordered_map<Key, int> m_keymap;    ///< Tabela de correspondência entre o enum Key e os códigos GLFW.
 
         math::Vec2i m_mousePosition{0, 0};              ///< Posição absoluta do cursor no frame corrente.
+        math::Vec2 m_mousePositionF{0.0f, 0.0f};
         math::Vec2i m_lastMousePos{0, 0};               ///< Posição do cursor gravada no último frame.
         math::Vec2i m_mouseDelta{0, 0};                 ///< Vetor de deslocamento relativo do mouse neste frame.
         math::Vec2i m_dragDelta{0, 0};                  ///< Vetor de deslocamento do arraste do mouse (drag) desde o início do clique.

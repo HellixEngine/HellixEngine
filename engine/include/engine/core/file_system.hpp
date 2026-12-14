@@ -65,6 +65,14 @@ namespace hellix::core {
         static bool writeText(std::string_view virtualPath, std::string_view content);
 
         /**
+         * @brief Substitui um arquivo de texto após concluir a gravação temporária no destino.
+         * @param virtualPath Caminho de destino resolvido pelo VFS.
+         * @param content Conteúdo a gravar antes de substituir o arquivo anterior.
+         * @return Verdadeiro se a substituição for concluída.
+         */
+        static bool writeTextAtomic(std::string_view virtualPath, std::string_view content);
+
+        /**
          * @brief Escreve um buffer de bytes brutos em um arquivo no disco.
          */
         static bool writeBytes(std::string_view virtualPath, const Buffer& buffer);

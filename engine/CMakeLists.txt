@@ -16,17 +16,21 @@ set(ENGINE_SOURCES
         src/core/stb_implementation.cpp
         src/platform/glfw/glfw_window.cpp
         src/platform/opengl/opengl_buffer.cpp
+        src/platform/opengl/opengl_pixel_surface.cpp
         src/platform/opengl/opengl_render_command.cpp
         src/platform/opengl/opengl_shader.cpp
         src/platform/opengl/opengl_texture.cpp
         src/platform/opengl/opengl_vertex_array.cpp
         src/renderer/buffer.cpp
         src/renderer/camera2d.cpp
+        src/renderer/pixel_viewport.cpp
         src/renderer/renderer2d.cpp
         src/renderer/texture2d.cpp
         src/scene/components.cpp
         src/scene/entity.cpp
         src/scene/scene.cpp
+        src/scene/scene_loader.cpp
+        src/scene/scene_saver.cpp
 )
 
 add_library(HellixCore STATIC ${ENGINE_HEADERS} ${ENGINE_SOURCES})

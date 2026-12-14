@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "internalResolution": [640, 360],
+  "camera": {
+    "position": [0, 0],
+    "verticalSize": 400
+  },
+  "entities": [
+    {
+      "name": "Quad demo",
+      "children": [
+        {
+          "name": "Panel",
+          "sprite": { "size": [1290, 1290], "texture": "assets://textures/checker.png", "tiling": 16 }
+        },
+        {
+          "name": "Large icon",
+          "transform": { "position": [-80, 0] },
+          "sprite": { "size": [131, 138], "texture": "assets://icon/icon.png" }
+        },
+        {
+          "name": "Emblem pivot",
+          "transform": { "position": [72, -46], "rotationRadians": 0.25 },
+          "children": [
+            {
+              "name": "Badge",
+              "sprite": { "size": [72, 46], "color": [0.89, 0.47, 0.24, 1] }
+            },
+            {
+              "name": "Small icon",
+              "transform": { "position": [22, 0], "scale": [0.5, 0.5] },
+              "sprite": { "size": [131, 138], "texture": "assets://icon/icon.png" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

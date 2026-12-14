@@ -13,8 +13,10 @@ namespace hellix::renderer {
             throw std::runtime_error("Could not load texture: " + std::string(virtualPath));
         }
 
-        return create(static_cast<uint32_t>(image.width), static_cast<uint32_t>(image.height),
-                      {image.pixels, static_cast<std::size_t>(image.getSizeInBytes())});
+        auto texture = create(static_cast<uint32_t>(image.width), static_cast<uint32_t>(image.height),
+                              {image.pixels, static_cast<std::size_t>(image.getSizeInBytes())});
+        texture->m_assetPath = virtualPath;
+        return texture;
     }
 
 }

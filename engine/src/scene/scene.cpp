@@ -62,6 +62,13 @@ namespace hellix::scene {
         node->m_parent.reset();
     }
 
+    void Scene::setInternalResolution(std::optional<math::Vec2u> resolution) {
+        if (resolution && (!resolution->x || !resolution->y)) {
+            throw std::invalid_argument("Internal resolution must have positive dimensions");
+        }
+        m_internalResolution = resolution;
+    }
+
     void Scene::onUpdate(core::Timestep timestep) {
         std::vector<std::shared_ptr<Entity>> entries;
         for (const auto& root : m_roots) collectActiveEntities(root, entries);

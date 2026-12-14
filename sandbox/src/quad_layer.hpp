@@ -1,77 +1,94 @@
 #pragma once
 
-#include <array>
+#include <exception>
+#include <optional>
 
 #include "engine/client/core.hpp"
 #include "engine/client/input.hpp"
 #include "engine/client/renderer.hpp"
 #include "engine/client/scene.hpp"
 
+/** @brief Demonstra a edição e a persistência de uma cena carregada pelo VFS. */
 class QuadLayer final : public hlx::Layer {
 public:
     QuadLayer() : Layer("QuadLayer") {}
 
     void onAttach() override {
-        const auto icon = hlx::Texture2D::load("assets://icon/icon.png");
-        constexpr std::array<uint8_t, 16> checker{
-             40, 100, 170, 255,  180, 220, 245, 255,
-            180, 220, 245, 255,   40, 100, 170, 255
-        };
-        const auto checkerTexture = hlx::Texture2D::create(2, 2, checker);
+        m_scene = hlx::SceneLoader::load("assets://scenes/default_scene.json");
         m_renderer = std::make_unique<hlx::Renderer2D>();
-        m_scene = std::make_unique<hlx::Scene>();
-
-        const auto demo = m_scene->createEntity("Quad demo");
-        const auto panel = m_scene->createEntity("Panel", demo);
-        panel->getTransform().scale = {1.64f, 1.12f};
-        panel->addComponent<hlx::SpriteRendererComponent>().color = {0.19f, 0.24f, 0.30f, 1.0f};
-
-        const float iconWidth = static_cast<float>(icon->getWidth()) / icon->getHeight();
-        const auto largeIcon = m_scene->createEntity("Large icon", demo);
-        largeIcon->getTransform() = {{-0.40f, 0.0f}, 0.0f, {0.64f * iconWidth, 0.64f}};
-        largeIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
-
-        const auto tiles = m_scene->createEntity("Tiles", demo);
-        tiles->getTransform() = {{0.40f, 0.22f}, 0.0f, {0.43f, 0.43f}};
-        auto& tiledSprite = tiles->addComponent<hlx::SpriteRendererComponent>();
-        tiledSprite.texture = checkerTexture;
-        tiledSprite.tiling = 3.0f;
-
-        const auto emblem = m_scene->createEntity("Emblem pivot", demo);
-        emblem->getTransform() = {{0.36f, -0.23f}, 0.25f};
-        const auto badge = m_scene->createEntity("Badge", emblem);
-        badge->getTransform().scale = {0.36f, 0.23f};
-        badge->addComponent<hlx::SpriteRendererComponent>().color = {0.89f, 0.47f, 0.24f, 1.0f};
-
-        const auto smallIcon = m_scene->createEntity("Small icon", emblem);
-        smallIcon->getTransform() = {{0.11f, 0.0f}, 0.0f, {0.36f * iconWidth, 0.36f}};
-        smallIcon->addComponent<hlx::SpriteRendererComponent>().texture = icon;
+        if (const auto resolution = m_scene->getInternalResolution()) {
+            m_pixelSurface = hlx::PixelSurface::create(*resolution);
+        }
     }
 
     void onDetach() override {
+        m_pixelSurface.reset();
         m_scene.reset();
         m_renderer.reset();
     }
 
     void onUpdate(hlx::TimeStep timestep) override {
         using namespace hlx::input;
-        const auto panDirection = Input::getInstance().getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
+        auto& input = Input::getInstance();
+        const auto panDirection = input.getInputValueF2D(H_LEFT, H_RIGHT, H_UP, H_DOWN);
         auto& camera = m_scene->getCamera();
         if (panDirection.lengthSquared() > 0.0f) {
-            constexpr float panSpeed = 1.0f;
+            constexpr float panSpeed = 200.0f; // Logical pixels per second.
             const auto panOffset = panDirection.normalized() * (panSpeed * timestep.GetSeconds());
-            // The arrows pan the scene on screen, so the camera moves against the pan offset.
-            camera.setPosition(camera.getPosition() - panOffset);
+            camera.setPosition(camera.getPosition() + panOffset);
+        }
+        if (input.isMouseLeftPressed()) {
+            const auto& window = hlx::Application::get().getWindow();
+            const auto framebufferSize = window.getFramebufferSize();
+            const hellix::math::Vec2u windowSize{window.getWidth(), window.getHeight()};
+            const auto surfaceSize = m_pixelSurface ? m_pixelSurface->getResolution() : framebufferSize;
+            const auto cursor = input.getMousePositionF();
+            camera.setViewportSize(surfaceSize);
+            const auto mouse = m_pixelSurface
+                ? hlx::PixelViewport(surfaceSize, framebufferSize).windowToInternal(cursor, windowSize)
+                : std::optional{cursor};
+            const auto cameraInputSize = m_pixelSurface ? surfaceSize : windowSize;
+            if (const auto world = mouse ? camera.windowToWorld(*mouse, cameraInputSize) : std::nullopt) {
+                // O marcador é raiz para receber a posição de mundo sem herdar uma transformação.
+                const auto marker = m_scene->createEntity("C++ marker");
+                marker->getTransform().position = *world;
+                auto& sprite = marker->addComponent<hlx::SpriteRendererComponent>();
+                sprite.size = {8.0f, 8.0f};
+                sprite.color = {1.0f, 0.60f, 0.20f, 1.0f};
+                HLX_INFO("C++ marker at ({:.2f}, {:.2f}) logical px", world->x, world->y);
+            }
         }
         m_scene->onUpdate(timestep);
+
+        if (input.isJustKeyPressed(H_F5)) {
+            try {
+                // A cópia editada usa outro caminho para preservar a cena de entrada do Sandbox.
+                constexpr auto EDITED_SCENE_PATH = "assets://scenes/edited_scene.json";
+                hlx::SceneSaver::save(*m_scene, EDITED_SCENE_PATH);
+                HLX_INFO("Edited scene saved to {}", EDITED_SCENE_PATH);
+            } catch (const std::exception& error) {
+                HLX_ERROR("{}", error.what());
+            }
+        }
     }
 
     void onRender() override {
-        m_scene->getCamera().setViewportSize(hlx::Application::get().getWindow().getFramebufferSize());
-        m_scene->onRender(*m_renderer);
+        const auto framebufferSize = hlx::Application::get().getWindow().getFramebufferSize();
+        auto& camera = m_scene->getCamera();
+        if (m_pixelSurface) {
+            camera.setViewportSize(m_pixelSurface->getResolution());
+            m_pixelSurface->renderAndPresent(framebufferSize, [this] {
+                hlx::RenderCommand::clear(0.12f, 0.12f, 0.14f);
+                m_scene->onRender(*m_renderer);
+            });
+        } else {
+            camera.setViewportSize(framebufferSize);
+            m_scene->onRender(*m_renderer);
+        }
     }
 
 private:
     std::unique_ptr<hlx::Renderer2D> m_renderer;
     std::unique_ptr<hlx::Scene> m_scene;
+    std::unique_ptr<hlx::PixelSurface> m_pixelSurface;
 };
