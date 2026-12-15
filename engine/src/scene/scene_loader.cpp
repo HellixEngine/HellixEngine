@@ -65,7 +65,11 @@ namespace hellix::scene {
 
         void readCamera(const Json& value, renderer::Camera2D& camera) {
             const std::string path = "$.camera";
-            checkObject(value, path, {"position", "verticalSize"});
+            checkObject(value, path, {"position", "verticalSize", "pixelPerfect"});
+            if (const auto enabled = value.find("pixelPerfect"); enabled != value.end()) {
+                if (!enabled->is_boolean()) invalid(path + ".pixelPerfect", "expected a boolean");
+                camera.setPixelPerfect(enabled->get<bool>());
+            }
             if (const auto position = value.find("position"); position != value.end()) {
                 const auto [x, y] = readVector<2>(*position, path + ".position");
                 camera.setPosition({x, y});

@@ -28,6 +28,15 @@ namespace hellix::renderer {
          */
         void setPosition(math::Vec2 position);
 
+        /** @brief Ativa o alinhamento da projeção e dos quads à grade da superfície de renderização.
+         * @param enabled Indica se a projeção deve usar a grade de pixels.
+         */
+        void setPixelPerfect(bool enabled) noexcept;
+        /** @return Indica se o alinhamento foi configurado. */
+        [[nodiscard]] bool isPixelPerfect() const noexcept { return m_pixelPerfect; }
+        /** @return Pixels por unidade mundial em cada eixo, quando o alinhamento está ativo. */
+        [[nodiscard]] std::optional<math::Vec2> getPixelGridScale() const noexcept;
+
         /** @return Centro visível em coordenadas de mundo. */
         [[nodiscard]] math::Vec2 getPosition() const noexcept { return m_position; }
         /** @return Altura visível em pixels lógicos. */
@@ -55,8 +64,11 @@ namespace hellix::renderer {
         void updateViewProjection() noexcept;
 
         math::Vec2 m_position{};
+        math::Vec2 m_renderPosition{};
+        math::Vec2u m_viewportSize{};
         float m_aspectRatio = 1.0f;
         float m_verticalSize;
+        bool m_pixelPerfect = false;
         math::Mat4 m_projection;
         math::Mat4 m_viewProjection;
     };

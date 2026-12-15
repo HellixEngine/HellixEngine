@@ -27,9 +27,9 @@ A HellixEngine é uma engine 2D com núcleo em C++20 e foco em jogos que trabalh
 
 - [x] Usar **pixels lógicos** como unidade de posição, tamanho de sprite e altura da câmera. A arquitetura define a convenção de eixos, a referência para o tamanho de tiles e as conversões de coordenadas entre janela e mundo.
 - [x] Configurar a **resolução interna do jogo** e apresentar a imagem centralizada com escala inteira e barras pretas. Abaixo de `1×`, aplicar redução proporcional com `nearest`.
-- [ ] Alinhar a renderização de sprites e da câmera à grade de pixels quando o modo pixel-perfect estiver ativo. Validar cenas com movimento subpixel, zoom e redimensionamento para evitar que pixels tremam ou apareçam com tamanhos diferentes.
+- [x] Alinhar a câmera, as bordas de sprites alinhados aos eixos e o centro de sprites inclinados à grade da superfície no modo pixel-perfect.
 
-O Sandbox usa pixels lógicos e resolução interna na cena JSON. O clique dentro da imagem registra a posição do mundo. O alinhamento de câmera e sprites à grade é a próxima etapa desse fluxo.
+O Sandbox usa pixels lógicos, resolução interna e alinhamento à grade na cena JSON. O clique dentro da imagem usa a mesma projeção da renderização.
 
 ### Gameplay em C++ e/ou Python — planejado
 

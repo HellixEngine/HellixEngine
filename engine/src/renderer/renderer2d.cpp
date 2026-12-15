@@ -23,6 +23,13 @@ namespace hellix::renderer {
             {0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}
         }};
 
+        math::Vec2 snapPosition(math::Vec2 position, math::Vec2 pixels_per_unit) {
+            const auto snap = [](float coordinate, float scale) {
+                return static_cast<float>(std::floor(static_cast<double>(coordinate) * scale + 0.5) / scale);
+            };
+            return {snap(position.x, pixels_per_unit.x), snap(position.y, pixels_per_unit.y)};
+        }
+
         math::Mat4 quadTransform(math::Vec3 position, math::Vec2 size, float radians) {
             const float cosine = std::cos(radians);
             const float sine = std::sin(radians);
@@ -124,6 +131,7 @@ void main() {
     void Renderer2D::beginScene(const Camera2D& camera) {
         if (m_sceneActive) throw std::logic_error("Renderer2D scene is already active");
         m_viewProjection = camera.getViewProjection();
+        m_pixelGridScale = camera.getPixelGridScale();
         m_sceneActive = true;
     }
 
@@ -176,9 +184,22 @@ void main() {
         }
         const auto slot = static_cast<float>(textureSlot - m_textures.begin());
 
+        const bool axis_aligned = (transform(0, 1) == 0.0f && transform(1, 0) == 0.0f)
+            || (transform(0, 0) == 0.0f && transform(1, 1) == 0.0f);
+        math::Vec2 anchor_offset{};
+        if (m_pixelGridScale && !axis_aligned) {
+            const math::Vec2 center{transform(3, 0), transform(3, 1)};
+            // Um único deslocamento preserva a geometria de quads inclinados ou cisalhados.
+            anchor_offset = snapPosition(center, *m_pixelGridScale) - center;
+        }
+
         for (const auto uv : quadUVs) {
             const auto world = transform * math::Vec4{uv.x - 0.5f, uv.y - 0.5f, 0.0f, 1.0f};
-            m_vertices.push_back({{world.x, world.y, world.z}, color, uv, slot, tiling});
+            const math::Vec2 position{world.x, world.y};
+            // A mesma borda mundial produz o mesmo pixel, inclusive com zoom fracionário.
+            const auto snapped = m_pixelGridScale && axis_aligned
+                ? snapPosition(position, *m_pixelGridScale) : position + anchor_offset;
+            m_vertices.push_back({{snapped.x, snapped.y, world.z}, color, uv, slot, tiling});
         }
     }
 

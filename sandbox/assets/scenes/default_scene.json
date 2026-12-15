@@ -3,7 +3,8 @@
   "internalResolution": [640, 360],
   "camera": {
     "position": [0, 0],
-    "verticalSize": 400
+    "verticalSize": 400,
+    "pixelPerfect": true
   },
   "entities": [
     {
@@ -17,6 +18,16 @@
           "name": "Large icon",
           "transform": { "position": [-80, 0] },
           "sprite": { "size": [131, 138], "texture": "assets://icon/icon.png" }
+        },
+        {
+          "name": "Pixel seam left",
+          "transform": { "position": [-16, 100] },
+          "sprite": { "size": [32, 20], "color": [0.23, 0.78, 0.73, 1] }
+        },
+        {
+          "name": "Pixel seam right",
+          "transform": { "position": [16, 100] },
+          "sprite": { "size": [32, 20], "color": [0.95, 0.68, 0.25, 1] }
         },
         {
           "name": "Emblem pivot",

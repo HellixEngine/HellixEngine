@@ -177,7 +177,7 @@ Diferente de arquiteturas baseadas em dados esparsos como ECS, o modelo da Helli
 
 ### Formato de cena JSON, versão 1
 
-`SceneLoader::load` lê o arquivo pelo VFS. A raiz contém `version: 1`, um array `entities`, uma `camera` opcional com `position` e `verticalSize` e um campo opcional `internalResolution: [largura, altura]`, com dimensões inteiras positivas.
+`SceneLoader::load` lê o arquivo pelo VFS. A raiz contém `version: 1`, um array `entities`, uma `camera` opcional com `position`, `verticalSize` e `pixelPerfect` e um campo opcional `internalResolution: [largura, altura]`, com dimensões inteiras positivas.
 
 Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `children`. A ordem dos arrays é a ordem das entidades entre irmãos. `transform` aceita `position`, `rotationRadians` e `scale`. `sprite` aceita `size`, `color` (RGBA), `texture` (caminho pelo VFS) e `tiling`. Quando omitido, `size` vale `[1, 1]`, preservando a aparência de cenas v1 que definem dimensões em `transform.scale`.
 
@@ -212,6 +212,8 @@ Uma unidade de mundo equivale a um pixel lógico. A origem `(0, 0)` é o ponto d
 A posição da `Camera2D` indica o centro visível no mundo. `verticalSize` é a altura visível em pixels lógicos, e a largura segue a proporção da superfície de renderização. Na renderização direta, configure `setViewportSize` com as dimensões físicas do framebuffer e passe `getMousePositionF()` e as dimensões da área cliente para `windowToWorld`. A janela tem origem no canto superior esquerdo e Y para baixo. `worldToWindow` faz a conversão inversa. Ambas retornam um resultado vazio quando uma dimensão da janela é zero.
 
 Com `internalResolution`, o Sandbox configura a câmera pelo tamanho interno e renderiza em um `PixelSurface`. O `PixelViewport` centraliza a imagem no framebuffer físico com a maior escala inteira disponível e barras pretas quando houver sobra. Abaixo de `1×`, reduz de forma proporcional com `nearest`, respeitando o arredondamento para pixels físicos. Para converter o mouse nesse fluxo, passe primeiro por `PixelViewport::windowToInternal`, que converte da área cliente para a imagem interna e exclui as barras. Use o resultado e o tamanho interno em `Camera2D::windowToWorld`.
+
+Com `camera.pixelPerfect: true`, a projeção alinha a borda da vista à grade da superfície ativa. O desenho e as conversões da câmera usam essa projeção. O `Renderer2D` arredonda as bordas dos quads alinhados aos eixos na mesma grade, para que uma borda compartilhada continue no mesmo pixel. Quads inclinados recebem um deslocamento único no centro para preservar a geometria. Posições da câmera e transformações das entidades conservam suas frações no gameplay e no arquivo. No Sandbox, use as setas para mover a câmera e observe os dois retângulos adjacentes acima do centro.
 
 ### 3.2 A Entidade (`Entity`)
 

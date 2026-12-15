@@ -97,6 +97,7 @@ namespace hellix::scene {
             if (const auto resolution = scene.getInternalResolution()) {
                 document["internalResolution"] = {resolution->x, resolution->y};
             }
+            if (camera.isPixelPerfect()) document["camera"]["pixelPerfect"] = true;
             if (!core::FileSystem::writeTextAtomic(virtualPath, document.dump(2) + '\n')) {
                 throw std::runtime_error("could not write scene file");
             }

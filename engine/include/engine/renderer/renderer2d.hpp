@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "engine/math/mat4.hpp"
@@ -57,6 +58,7 @@ namespace hellix::renderer {
         std::vector<QuadVertex> m_vertices;
         std::vector<std::shared_ptr<Texture2D>> m_textures;
         math::Mat4 m_viewProjection;
+        std::optional<math::Vec2> m_pixelGridScale;
         uint32_t m_maxTextureSlots = 0;
         bool m_sceneActive = false;
     };
