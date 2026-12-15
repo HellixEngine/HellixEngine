@@ -25,7 +25,7 @@ namespace hellix::scene {
         struct TextureRequest {
             SpriteRendererComponent* sprite;
             std::string assetPath;
-            std::string fieldPath;
+            std::string spritePath;
         };
 
         [[noreturn]] void invalid(const std::string& path, std::string_view message) {
@@ -115,10 +115,29 @@ namespace hellix::scene {
             }
         }
 
+        renderer::TextureRegion readRegion(const Json& value, const std::string& path) {
+            if (!value.is_array() || value.size() != 4) invalid(path, "expected [x, y, width, height]");
+            std::array<unsigned, 4> coordinates{};
+            for (std::size_t index = 0; index < coordinates.size(); ++index) {
+                if (!value[index].is_number_integer()) invalid(path, "expected integer texel coordinates");
+                const auto number = value[index].get<double>();
+                if (number < 0 || number > std::numeric_limits<unsigned>::max()) {
+                    invalid(path, "texel coordinate is outside the supported range");
+                }
+                coordinates[index] = static_cast<unsigned>(number);
+            }
+            if (!coordinates[2] || !coordinates[3]) invalid(path, "region dimensions must be positive");
+            return {{coordinates[0], coordinates[1]}, {coordinates[2], coordinates[3]}};
+        }
+
         void readSprite(const Json& value, Entity& entity, const std::string& path,
                         std::vector<TextureRequest>& textures) {
-            checkObject(value, path, {"color", "texture", "tiling", "size"});
+            checkObject(value, path, {"color", "texture", "tiling", "size", "region"});
             auto& sprite = entity.addComponent<SpriteRendererComponent>();
+            if (const auto region = value.find("region"); region != value.end()) {
+                if (!value.contains("texture")) invalid(path + ".region", "a region requires a texture");
+                sprite.region = readRegion(*region, path + ".region");
+            }
             if (const auto size = value.find("size"); size != value.end()) {
                 const auto [width, height] = readVector<2>(*size, path + ".size");
                 if (width <= 0.0f || height <= 0.0f) invalid(path + ".size", "expected positive dimensions");
@@ -137,7 +156,7 @@ namespace hellix::scene {
                 if (!texture->is_string() || texture->get_ref<const std::string&>().empty()) {
                     invalid(fieldPath, "expected a nonempty texture path");
                 }
-                textures.push_back({&sprite, texture->get<std::string>(), fieldPath});
+                textures.push_back({&sprite, texture->get<std::string>(), path});
             }
         }
 
@@ -179,10 +198,14 @@ namespace hellix::scene {
                     try {
                         texture->second = renderer::Texture2D::load(request.assetPath);
                     } catch (const std::exception& error) {
-                        invalid(request.fieldPath, error.what());
+                        invalid(request.spritePath + ".texture", error.what());
                     }
                 }
-                request.sprite->texture = texture->second;
+                const auto& loaded = texture->second;
+                if (request.sprite->region && !request.sprite->region->fits({loaded->getWidth(), loaded->getHeight()})) {
+                    invalid(request.spritePath + ".region", "region exceeds the texture bounds");
+                }
+                request.sprite->texture = loaded;
             }
         }
     }

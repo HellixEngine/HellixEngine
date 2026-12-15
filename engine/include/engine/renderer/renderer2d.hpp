@@ -12,6 +12,7 @@ namespace hellix::renderer {
     class Camera2D;
     class Shader;
     class Texture2D;
+    struct TextureRegion;
     class VertexArray;
     class VertexBuffer;
 
@@ -39,6 +40,19 @@ namespace hellix::renderer {
         void drawQuad(const math::Mat4& transform, const std::shared_ptr<Texture2D>& texture,
                       float tiling = 1.0f, math::Vec4 tint = {1.0f, 1.0f, 1.0f, 1.0f});
 
+        /**
+         * @brief Desenha um recorte do atlas usando o slot da textura compartilhada.
+         * @param transform Matriz mundial de um quad unitário centrado.
+         * @param texture Textura que contém o recorte.
+         * @param region Retângulo em texels medido a partir do topo esquerdo.
+         * @param tiling Repetição dentro do recorte.
+         * @param tint Multiplicador RGBA.
+         * @throws std::invalid_argument Se a textura, o recorte ou o fator de repetição for inválido.
+         */
+        void drawRegion(const math::Mat4& transform, const std::shared_ptr<Texture2D>& texture,
+                        const TextureRegion& region, float tiling = 1.0f,
+                        math::Vec4 tint = {1.0f, 1.0f, 1.0f, 1.0f});
+
     private:
         struct QuadVertex {
             math::Vec3 position;
@@ -46,10 +60,12 @@ namespace hellix::renderer {
             math::Vec2 uv;
             float textureSlot;
             float tiling;
+            math::Vec4 uvRegion;
         };
 
         void submitQuad(const math::Mat4& transform, math::Vec4 color,
-                        const std::shared_ptr<Texture2D>& texture, float tiling);
+                        const std::shared_ptr<Texture2D>& texture, float tiling,
+                        math::Vec4 uv_region = {0.0f, 0.0f, 1.0f, 1.0f});
         void flush();
 
         std::unique_ptr<Shader> m_shader;

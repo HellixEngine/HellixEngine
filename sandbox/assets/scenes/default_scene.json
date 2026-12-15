@@ -12,7 +12,7 @@
       "children": [
         {
           "name": "Panel",
-          "sprite": { "size": [1290, 1290], "texture": "assets://textures/checker.png", "tiling": 16 }
+          "sprite": { "size": [2000, 2000], "texture": "assets://textures/checker_bw.png", "tiling": 32 }
         },
         {
           "name": "Large icon",
@@ -21,13 +21,13 @@
         },
         {
           "name": "Pixel seam left",
-          "transform": { "position": [-16, 100] },
-          "sprite": { "size": [32, 20], "color": [0.23, 0.78, 0.73, 1] }
+          "transform": { "position": [16, 100]},
+          "sprite": { "size": [32, 20], "texture": "assets://textures/checker.png", "region": [0, 0, 1, 1] }
         },
         {
           "name": "Pixel seam right",
-          "transform": { "position": [16, 100] },
-          "sprite": { "size": [32, 20], "color": [0.95, 0.68, 0.25, 1] }
+          "transform": { "position": [-16, 100]},
+          "sprite": { "size": [32, 20], "texture": "assets://textures/checker.png", "region": [1, 0, 1, 1] }
         },
         {
           "name": "Emblem pivot",

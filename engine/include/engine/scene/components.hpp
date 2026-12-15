@@ -1,9 +1,11 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "engine/math/vec2.hpp"
 #include "engine/math/vec4.hpp"
+#include "engine/renderer/texture_region.hpp"
 #include "engine/scene/component.hpp"
 
 namespace hellix::renderer { class Texture2D; }
@@ -17,6 +19,7 @@ namespace hellix::scene {
         std::shared_ptr<renderer::Texture2D> texture; ///< Textura opcional do sprite.
         float tiling = 1.0f; ///< Fator de repetição da textura.
         math::Vec2 size{1.0f, 1.0f}; ///< Dimensões locais do desenho em pixels lógicos.
+        std::optional<renderer::TextureRegion> region; ///< Recorte opcional da textura em texels.
 
         /**
          * @brief Submete o sprite ao lote de renderização da cena.

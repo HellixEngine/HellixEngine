@@ -39,6 +39,13 @@ namespace hellix::scene {
                 {"color", writeNumbers({sprite.color.x, sprite.color.y, sprite.color.z, sprite.color.w}, path + ".color")},
                 {"tiling", sprite.tiling}
             };
+            if (sprite.region) {
+                const auto& region = *sprite.region;
+                if (!sprite.texture || !region.fits({sprite.texture->getWidth(), sprite.texture->getHeight()})) {
+                    throw std::runtime_error(path + ".region: a region must fit inside the sprite texture");
+                }
+                result["region"] = {region.origin.x, region.origin.y, region.size.x, region.size.y};
+            }
             if (sprite.texture) {
                 const auto texturePath = sprite.texture->getAssetPath();
                 if (texturePath.empty()) {

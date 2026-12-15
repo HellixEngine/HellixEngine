@@ -8,6 +8,7 @@
 #include "engine/renderer/renderer2d.hpp"
 #include "engine/renderer/shader.hpp"
 #include "engine/renderer/texture2d.hpp"
+#include "engine/renderer/texture_region.hpp"
 #include "engine/renderer/vertex_array.hpp"
 
 namespace hlx {
@@ -23,5 +24,6 @@ namespace hlx {
     using Renderer2D = hellix::renderer::Renderer2D;
     using Shader = hellix::renderer::Shader;
     using Texture2D = hellix::renderer::Texture2D;
+    using TextureRegion = hellix::renderer::TextureRegion;
     using VertexArray = hellix::renderer::VertexArray;
 }

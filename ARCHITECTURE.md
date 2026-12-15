@@ -183,6 +183,8 @@ Cada entidade pode definir `name`, `active`, `transform`, `sprite` e o array `ch
 
 O arquivo `sandbox/assets/scenes/default_scene.json` contém a cena executada pelo Sandbox. Dentro de um carregamento, sprites com o mesmo caminho compartilham a textura.
 
+`sprite.region` é um recorte opcional no formato `[x, y, largura, altura]`, em texels inteiros a partir do canto superior esquerdo da textura. `sprite.size` continua definindo as dimensões do desenho em pixels lógicos. `tiling` repete o recorte, e diferentes recortes da mesma textura compartilham um slot do lote. O Sandbox usa dois texels da mesma textura quadriculada nos retângulos adjacentes.
+
 Use `SceneSaver::save(scene, virtualPath)` para gravar uma cena nesse mesmo formato. O salvamento preserva a ordem de raízes e filhos, as transformações locais, os parâmetros da câmera e o caminho original de cada textura. Os IDs continuam sendo atribuídos em tempo de execução. Texturas geradas em memória e componentes sem representação no formato v1 produzem erro, com a entidade indicada na mensagem. O VFS substitui o destino depois que a gravação temporária termina.
 
 #### Adição de entidades em C++
@@ -331,7 +333,8 @@ Offset 0x0C:  Vector4  (Color/Tint)   -> 4 * float = 16 bytes
 Offset 0x1C:  Vector2  (TexCoords)    -> 2 * float =  8 bytes
 Offset 0x24:  float    (TexIndex)     -> 1 * float =  4 bytes
 Offset 0x28:  float    (TilingFactor) -> 1 * float =  4 bytes
-Total por vértice: 44 bytes
+Offset 0x2C:  Vector4  (UVRegion)     -> 4 * float = 16 bytes
+Total por vértice: 60 bytes
 ```
 
 ### 4.3 Padrões de Arquivos de Shaders

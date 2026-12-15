@@ -19,7 +19,8 @@ A HellixEngine é uma engine 2D com núcleo em C++20 e foco em jogos que trabalh
 
 - [x] Salvar cenas em JSON pelo VFS, incluindo caminhos de texturas, e validar o ciclo de carregar, editar, salvar e recarregar.
 - [ ] Definir identificadores persistentes para referências entre entidades em arquivos de cena. Hoje os IDs identificam entidades durante a execução.
-- [ ] Adicionar regiões de textura e spritesheets, animações de sprites e suporte a tilemaps.
+- [x] Desenhar e serializar recortes de atlas e spritesheets com compartilhamento de textura no lote.
+- [ ] Adicionar animações de sprites e suporte a tilemaps.
 - [ ] Construir o fluxo básico do editor: viewport, hierarquia, seleção, inspector e abertura e salvamento de cenas.
 - [ ] Definir o carregamento e o ciclo de vida de assets usados em várias cenas, como texturas, shaders, mapas e áudio.
 

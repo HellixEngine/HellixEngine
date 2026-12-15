@@ -11,6 +11,7 @@
 #include "engine/renderer/render_command.hpp"
 #include "engine/renderer/shader.hpp"
 #include "engine/renderer/texture2d.hpp"
+#include "engine/renderer/texture_region.hpp"
 #include "engine/renderer/vertex_array.hpp"
 
 namespace hellix::renderer {
@@ -50,18 +51,21 @@ layout(location = 1) in vec4 a_Color;
 layout(location = 2) in vec2 a_UV;
 layout(location = 3) in float a_TextureSlot;
 layout(location = 4) in float a_Tiling;
+layout(location = 5) in vec4 a_UVRegion;
 
 uniform mat4 u_ViewProjection;
 out vec4 v_Color;
 out vec2 v_UV;
 flat out int v_TextureSlot;
 flat out float v_Tiling;
+flat out vec4 v_UVRegion;
 
 void main() {
     v_Color = a_Color;
     v_UV = a_UV;
     v_TextureSlot = int(a_TextureSlot);
     v_Tiling = a_Tiling;
+    v_UVRegion = a_UVRegion;
     gl_Position = u_ViewProjection * vec4(a_Position, 1.0);
 }
 )";
@@ -73,7 +77,15 @@ in vec4 v_Color;
 in vec2 v_UV;
 flat in int v_TextureSlot;
 flat in float v_Tiling;
+flat in vec4 v_UVRegion;
 out vec4 fragColor;
+
+vec2 atlasUV(vec2 uv, ivec2 textureDimensions) {
+    vec2 halfTexel = 0.5 / vec2(textureDimensions);
+    // Os centros dos texels extremos evitam amostrar uma região vizinha.
+    vec2 lower = v_UVRegion.xy + halfTexel;
+    return clamp(mix(v_UVRegion.xy, v_UVRegion.zw, uv), lower, max(lower, v_UVRegion.zw - halfTexel));
+}
 
 void main() {
     vec2 uv = v_Tiling == 1.0 ? v_UV : fract(v_UV * v_Tiling);
@@ -83,7 +95,7 @@ void main() {
             for (uint32_t slot = 0; slot < slots; ++slot) {
                 const auto index = std::to_string(slot);
                 source += "        case " + index + ": fragColor = textureLod(u_Textures[" + index
-                    + "], uv, 0.0) * v_Color; break;\n";
+                    + "], atlasUV(uv, textureSize(u_Textures[" + index + "], 0)), 0.0) * v_Color; break;\n";
             }
             source += "        default: fragColor = v_Color; break;\n    }\n}\n";
             return source;
@@ -93,9 +105,9 @@ void main() {
     Renderer2D::Renderer2D() : m_maxTextureSlots(RenderCommand::getFragmentTextureUnitCount()) {
         if (m_maxTextureSlots < 2) throw std::runtime_error("Renderer2D requires at least two fragment texture units");
 
-        static_assert(sizeof(QuadVertex) == 44 && offsetof(QuadVertex, color) == 12
+        static_assert(sizeof(QuadVertex) == 60 && offsetof(QuadVertex, color) == 12
                       && offsetof(QuadVertex, uv) == 28 && offsetof(QuadVertex, textureSlot) == 36
-                      && offsetof(QuadVertex, tiling) == 40);
+                      && offsetof(QuadVertex, tiling) == 40 && offsetof(QuadVertex, uvRegion) == 44);
         m_vertices.reserve(maxVertices);
         m_textures.reserve(m_maxTextureSlots);
         constexpr std::array<uint8_t, 4> white{255, 255, 255, 255};
@@ -107,7 +119,8 @@ void main() {
             {ShaderDataType::Float4, "a_Color"},
             {ShaderDataType::Float2, "a_UV"},
             {ShaderDataType::Float, "a_TextureSlot"},
-            {ShaderDataType::Float, "a_Tiling"}
+            {ShaderDataType::Float, "a_Tiling"},
+            {ShaderDataType::Float4, "a_UVRegion"}
         });
 
         std::vector<uint32_t> indices;
@@ -167,12 +180,28 @@ void main() {
         drawQuad(quadTransform(position, size, radians), color);
     }
 
+    void Renderer2D::drawRegion(const math::Mat4& transform, const std::shared_ptr<Texture2D>& texture,
+                                const TextureRegion& region, float tiling, math::Vec4 tint) {
+        if (!texture || !region.fits({texture->getWidth(), texture->getHeight()})) {
+            throw std::invalid_argument("Quad texture region is outside the texture bounds");
+        }
+        if (!std::isfinite(tiling) || tiling <= 0.0f) throw std::invalid_argument("Quad tiling must be positive and finite");
+
+        const auto end = region.origin + region.size;
+        const auto width = static_cast<float>(texture->getWidth());
+        const auto height = static_cast<float>(texture->getHeight());
+        // O carregador de imagens inverte as linhas para que V cresça para cima.
+        const math::Vec4 uv_region{region.origin.x / width, (texture->getHeight() - end.y) / height,
+                                   end.x / width, (texture->getHeight() - region.origin.y) / height};
+        submitQuad(transform, tint, texture, tiling, uv_region);
+    }
+
     void Renderer2D::drawQuad(const math::Mat4& transform, math::Vec4 color) {
         submitQuad(transform, color, m_textures.front(), 1.0f);
     }
 
     void Renderer2D::submitQuad(const math::Mat4& transform, math::Vec4 color,
-                                const std::shared_ptr<Texture2D>& texture, float tiling) {
+                                const std::shared_ptr<Texture2D>& texture, float tiling, math::Vec4 uv_region) {
         if (!m_sceneActive) throw std::logic_error("Begin a Renderer2D scene before drawing");
         if (m_vertices.size() == maxVertices) flush();
 
@@ -199,7 +228,7 @@ void main() {
             // A mesma borda mundial produz o mesmo pixel, inclusive com zoom fracionário.
             const auto snapped = m_pixelGridScale && axis_aligned
                 ? snapPosition(position, *m_pixelGridScale) : position + anchor_offset;
-            m_vertices.push_back({{snapped.x, snapped.y, world.z}, color, uv, slot, tiling});
+            m_vertices.push_back({{snapped.x, snapped.y, world.z}, color, uv, slot, tiling, uv_region});
         }
     }
 
