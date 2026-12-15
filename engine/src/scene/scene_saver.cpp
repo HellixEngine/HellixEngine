@@ -53,6 +53,22 @@ namespace hellix::scene {
                 }
                 result["texture"] = texturePath;
             }
+            const auto frames = sprite.getAnimationFrames();
+            if (!frames.empty()) {
+                if (!sprite.texture) throw std::runtime_error(path + ".animation: an animation requires a texture");
+                const math::Vec2u dimensions{sprite.texture->getWidth(), sprite.texture->getHeight()};
+                auto entries = Json::array();
+                for (std::size_t index = 0; index < frames.size(); ++index) {
+                    const auto& [region, duration] = frames[index];
+                    if (!region.fits(dimensions)) {
+                        throw std::runtime_error(path + ".animation.frames[" + std::to_string(index)
+                                                 + "].region: region exceeds the texture bounds");
+                    }
+                    entries.push_back({{"region", {region.origin.x, region.origin.y, region.size.x, region.size.y}},
+                                       {"duration", duration}});
+                }
+                result["animation"] = {{"frames", std::move(entries)}, {"loop", sprite.isAnimationLooping()}};
+            }
             return result;
         }
 

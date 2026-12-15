@@ -185,6 +185,8 @@ O arquivo `sandbox/assets/scenes/default_scene.json` contém a cena executada pe
 
 `sprite.region` é um recorte opcional no formato `[x, y, largura, altura]`, em texels inteiros a partir do canto superior esquerdo da textura. `sprite.size` continua definindo as dimensões do desenho em pixels lógicos. `tiling` repete o recorte, e diferentes recortes da mesma textura compartilham um slot do lote. O Sandbox usa dois texels da mesma textura quadriculada nos retângulos adjacentes.
 
+`sprite.animation` descreve uma sequência de `frames`, cada um com `region` e `duration` positiva em segundos. Todos os quadros usam a textura do sprite. `loop` vale `true` por padrão. Com `false`, a animação mantém o último quadro. A atualização da cena avança a animação das entidades ativas. O JSON guarda a configuração e a reprodução recomeça no primeiro quadro ao carregar. Em C++, use `setAnimation`, `restartAnimation` e `clearAnimation` no componente do sprite.
+
 Use `SceneSaver::save(scene, virtualPath)` para gravar uma cena nesse mesmo formato. O salvamento preserva a ordem de raízes e filhos, as transformações locais, os parâmetros da câmera e o caminho original de cada textura. Os IDs continuam sendo atribuídos em tempo de execução. Texturas geradas em memória e componentes sem representação no formato v1 produzem erro, com a entidade indicada na mensagem. O VFS substitui o destino depois que a gravação temporária termina.
 
 #### Adição de entidades em C++

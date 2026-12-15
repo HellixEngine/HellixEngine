@@ -12,5 +12,6 @@ namespace hlx {
     using SceneLoader = hellix::scene::SceneLoader;
     using SceneSaver = hellix::scene::SceneSaver;
     using SpriteRendererComponent = hellix::scene::SpriteRendererComponent;
+    using SpriteAnimationFrame = hellix::scene::SpriteAnimationFrame;
     using Transform = hellix::scene::Transform;
 }

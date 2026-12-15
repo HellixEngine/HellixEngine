@@ -27,7 +27,18 @@
         {
           "name": "Pixel seam right",
           "transform": { "position": [-16, 100]},
-          "sprite": { "size": [32, 20], "texture": "assets://textures/checker.png", "region": [1, 0, 1, 1] }
+          "sprite": {
+            "size": [32, 20],
+            "texture": "assets://textures/checker.png",
+            "region": [1, 0, 1, 1],
+            "animation": {
+              "loop": true,
+              "frames": [
+                { "region": [1, 0, 1, 1], "duration": 0.5 },
+                { "region": [0, 0, 1, 1], "duration": 0.25 }
+              ]
+            }
+          }
         },
         {
           "name": "Emblem pivot",

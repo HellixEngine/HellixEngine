@@ -26,6 +26,8 @@ namespace hellix::scene {
             SpriteRendererComponent* sprite;
             std::string assetPath;
             std::string spritePath;
+            std::vector<SpriteAnimationFrame> frames;
+            bool loop = true;
         };
 
         [[noreturn]] void invalid(const std::string& path, std::string_view message) {
@@ -132,8 +134,33 @@ namespace hellix::scene {
 
         void readSprite(const Json& value, Entity& entity, const std::string& path,
                         std::vector<TextureRequest>& textures) {
-            checkObject(value, path, {"color", "texture", "tiling", "size", "region"});
+            checkObject(value, path, {"color", "texture", "tiling", "size", "region", "animation"});
             auto& sprite = entity.addComponent<SpriteRendererComponent>();
+            std::vector<SpriteAnimationFrame> frames;
+            bool loop = true;
+            if (const auto animation = value.find("animation"); animation != value.end()) {
+                const auto animation_path = path + ".animation";
+                if (!value.contains("texture")) invalid(animation_path, "an animation requires a texture");
+                checkObject(*animation, animation_path, {"frames", "loop"});
+                if (const auto repeat = animation->find("loop"); repeat != animation->end()) {
+                    if (!repeat->is_boolean()) invalid(animation_path + ".loop", "expected a boolean");
+                    loop = repeat->get<bool>();
+                }
+                const auto entries = animation->find("frames");
+                if (entries == animation->end() || !entries->is_array() || entries->empty()) {
+                    invalid(animation_path + ".frames", "expected a nonempty frame array");
+                }
+                for (std::size_t index = 0; index < entries->size(); ++index) {
+                    const auto& entry = (*entries)[index];
+                    const auto frame_path = animation_path + ".frames[" + std::to_string(index) + "]";
+                    checkObject(entry, frame_path, {"region", "duration"});
+                    if (!entry.contains("region")) invalid(frame_path + ".region", "missing region");
+                    if (!entry.contains("duration")) invalid(frame_path + ".duration", "missing duration");
+                    frames.push_back({readRegion(entry["region"], frame_path + ".region"),
+                                      readFloat(entry["duration"], frame_path + ".duration")});
+                    if (frames.back().duration <= 0.0f) invalid(frame_path + ".duration", "expected a positive duration");
+                }
+            }
             if (const auto region = value.find("region"); region != value.end()) {
                 if (!value.contains("texture")) invalid(path + ".region", "a region requires a texture");
                 sprite.region = readRegion(*region, path + ".region");
@@ -156,7 +183,7 @@ namespace hellix::scene {
                 if (!texture->is_string() || texture->get_ref<const std::string&>().empty()) {
                     invalid(fieldPath, "expected a nonempty texture path");
                 }
-                textures.push_back({&sprite, texture->get<std::string>(), path});
+                textures.push_back({&sprite, texture->get<std::string>(), path, std::move(frames), loop});
             }
         }
 
@@ -190,9 +217,9 @@ namespace hellix::scene {
             }
         }
 
-        void loadTextures(const std::vector<TextureRequest>& requests) {
+        void loadTextures(std::vector<TextureRequest>& requests) {
             std::unordered_map<std::string, std::shared_ptr<renderer::Texture2D>> textures;
-            for (const auto& request : requests) {
+            for (auto& request : requests) {
                 auto [texture, added] = textures.try_emplace(request.assetPath);
                 if (added) {
                     try {
@@ -206,6 +233,13 @@ namespace hellix::scene {
                     invalid(request.spritePath + ".region", "region exceeds the texture bounds");
                 }
                 request.sprite->texture = loaded;
+                if (!request.frames.empty()) {
+                    try {
+                        request.sprite->setAnimation(std::move(request.frames), request.loop);
+                    } catch (const std::invalid_argument& error) {
+                        throw std::runtime_error(request.spritePath + ".animation." + error.what());
+                    }
+                }
             }
         }
     }
